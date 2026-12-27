@@ -1,0 +1,5 @@
+# Production profile. No fixture accounts exist here (BR1.10). All settings come from the
+# environment through the Kubernetes Secret and ConfigMap the chart renders.
+logging:
+  level:
+    root: INFO

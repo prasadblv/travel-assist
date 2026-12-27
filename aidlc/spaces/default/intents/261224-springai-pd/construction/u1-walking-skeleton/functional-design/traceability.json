@@ -1,0 +1,101 @@
+{
+  "stage": "functional-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC1.4.3",
+    "AC6.1.1",
+    "AC6.2.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "BR1.2"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "BR1.4"
+    },
+    {
+      "id": "AC1.2.4",
+      "status": "OK",
+      "target": "BR1.7"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "BR1.5"
+    },
+    {
+      "id": "AC1.3.2",
+      "status": "OK",
+      "target": "BR1.6"
+    },
+    {
+      "id": "AC1.4.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC1.4.2",
+      "status": "OK",
+      "target": "U2"
+    },
+    {
+      "id": "AC1.4.3",
+      "status": "OK",
+      "target": "U2"
+    },
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "BR6.1"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "BR6.2"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR1.8",
+      "status": "N/A",
+      "target": "technical rule for TokenRevocation cleanup (A-6, contract C9); no story line"
+    },
+    {
+      "id": "BR1.9",
+      "status": "N/A",
+      "target": "design decision from Functional Design Q1 (no lockout in this release)"
+    },
+    {
+      "id": "BR1.10",
+      "status": "N/A",
+      "target": "development fixture (Functional Design Q4); no story line"
+    },
+    {
+      "id": "BR1.11",
+      "status": "N/A",
+      "target": "technical constraint for the signing key (NFR15)"
+    },
+    {
+      "id": "BR6.3",
+      "status": "N/A",
+      "target": "chat authorization for supplied conversations; the story line is in U3's scope via FR2.3"
+    }
+  ]
+}

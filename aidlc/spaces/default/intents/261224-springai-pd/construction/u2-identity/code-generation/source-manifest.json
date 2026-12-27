@@ -1,0 +1,29 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-identity",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/travelassistant/identity/AccountService.java" },
+    { "path": "src/main/java/com/travelassistant/identity/AccountController.java" },
+    { "path": "src/main/java/com/travelassistant/identity/AdminUserController.java" },
+    { "path": "src/main/java/com/travelassistant/identity/AdministratorCheck.java" },
+    { "path": "src/main/java/com/travelassistant/identity/AccountProfile.java" },
+    { "path": "src/main/java/com/travelassistant/identity/CreateUserRequest.java" },
+    { "path": "src/main/java/com/travelassistant/identity/PasswordChangeRequest.java" },
+    { "path": "src/main/java/com/travelassistant/identity/UserStore.java" },
+    { "path": "src/main/java/com/travelassistant/identity/JdbcUserStore.java" },
+    { "path": "src/main/resources/static/index.html" },
+    { "path": "src/main/resources/static/app.js" },
+    { "path": "src/main/resources/static/app.css" },
+    { "path": "src/test/java/com/travelassistant/identity/AccountServiceTest.java" },
+    { "path": "src/test/java/com/travelassistant/identity/AccountControllerTest.java" },
+    { "path": "src/test/java/com/travelassistant/identity/AdminUserControllerTest.java" },
+    { "path": "src/test/java/com/travelassistant/identity/AdministratorCheckTest.java" },
+    { "path": "src/test/java/com/travelassistant/identity/AccountPageTest.java" },
+    { "path": "src/test/java/com/travelassistant/identity/JdbcUserStoreTest.java" },
+    { "path": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java" },
+    { "path": "src/test/java/com/travelassistant/integration/SkeletonHttp.java" },
+    { "path": "src/test/resources/application-test.yml" },
+    { "path": ".github/workflows/ci.yml" }
+  ]
+}

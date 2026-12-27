@@ -1,0 +1,321 @@
+# CI/CD for unit u1-walking-skeleton (infrastructure-design/cicd-pipeline.md).
+# Pull requests: format, lint, unit and integration tests, Helm checks, image build (not pushed).
+# Merge to main, a version tag, or a manual run on main: build and push the image (tagged with the
+# commit SHA), then staging (merge) or production (tag or manual run, after approval).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  NAMESPACE: travel-assistant
+  RELEASE: travel-assistant
+
+jobs:
+  verify:
+    name: Format, lint, unit and integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # Spotless (format check) and Checkstyle (lint) run inside verify and fail the build.
+      - name: Unit and integration tests, format and lint
+        run: ./mvnw -B verify
+      - name: Unit-scoped tests
+        run: ./mvnw -q -B test -Dtest='com.travelassistant.identity.*Test,com.travelassistant.chat.*Test,com.travelassistant.platform.*Test,com.travelassistant.llm.*Test,com.travelassistant.embedding.*Test,com.travelassistant.externalinfo.*Test,com.travelassistant.knowledge.*Test'
+      - name: Integration tests (Testcontainers PostgreSQL 15)
+        run: ./mvnw -q -B verify -Dit.test='com.travelassistant.integration.Skeleton*IT,com.travelassistant.integration.Identity*IT,com.travelassistant.integration.Knowledge*IT' -Dtest=NONE -DfailIfNoTests=false
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports
+            target/failsafe-reports
+            target/site/jacoco
+
+  chart:
+    name: Helm lint and template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint
+        run: |
+          helm lint deploy/helm/travel-assistant \
+            --set app.image.tag=ci \
+            --set app.existingSecret=ci-secrets \
+            --set ingress.host=ci.example.test \
+            --set tls.acmeEmail=ci@example.test
+      - name: Template
+        run: |
+          helm template ci deploy/helm/travel-assistant \
+            --set app.image.tag=ci \
+            --set app.existingSecret=ci-secrets \
+            --set ingress.host=ci.example.test \
+            --set tls.acmeEmail=ci@example.test \
+            --set qdrant.enabled=false \
+            --set qdrant.externalHost=qdrant.example.test > /dev/null
+          helm template ci deploy/helm/travel-assistant \
+            --set app.image.tag=ci \
+            --set app.existingSecret=ci-secrets \
+            --set ingress.host=ci.example.test \
+            --set tls.acmeEmail=ci@example.test \
+            --set qdrant.enabled=true > /dev/null
+
+  image:
+    name: Build container image
+    needs: [verify, chart]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # Pushes on every event except pull requests: merge to main, a version tag, and a manual run
+      # (review R-01). A manual production run deploys the image that this same run pushed.
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build (and push outside pull requests)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-staging:
+    name: Deploy to staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [image]
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBECONFIG_B64" | base64 -d > "$HOME/.kube/config"
+      - name: Namespace
+        run: kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+      - name: Application Secret from the CI secret store
+        # Keys match the chart's Secret contract (templates/secret.yaml). The PostgreSQL pod reads
+        # SPRING_DATASOURCE_PASSWORD from the same Secret. Only the key of the chosen chat model
+        # provider is written (change request 1).
+        env:
+          SPRING_DATASOURCE_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          APP_JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          EMBEDDING_PROVIDER: ${{ vars.EMBEDDING_PROVIDER }}
+          ANTHROPIC_API_KEY_VALUE: ${{ secrets.STAGING_ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY_VALUE: ${{ secrets.STAGING_OPENAI_API_KEY }}
+          VOYAGE_API_KEY_VALUE: ${{ secrets.STAGING_VOYAGE_API_KEY }}
+          KIMI_API_KEY_VALUE: ${{ secrets.STAGING_KIMI_API_KEY }}
+          # Online sources (U5): a switch from vars, defaulting to off; its key is required only when on.
+          EXTERNAL_WEATHER_ENABLED: ${{ vars.EXTERNAL_WEATHER_ENABLED || 'false' }}
+          EXTERNAL_ATTRACTIONS_ENABLED: ${{ vars.EXTERNAL_ATTRACTIONS_ENABLED || 'false' }}
+          EXTERNAL_HOTELS_PROVIDER: ${{ vars.EXTERNAL_HOTELS_PROVIDER || 'none' }}
+          OPENWEATHER_API_KEY_VALUE: ${{ secrets.STAGING_OPENWEATHER_API_KEY }}
+          GOOGLE_PLACES_API_KEY_VALUE: ${{ secrets.STAGING_GOOGLE_PLACES_API_KEY }}
+          BOOKING_API_KEY_VALUE: ${{ secrets.STAGING_BOOKING_API_KEY }}
+        run: |
+          set -eu
+          # Change request 2: one key check covers both the chat provider and the embedding provider.
+          # Each key is written once; OPENAI_API_KEY serves both when both are openai.
+          LLM="${LLM_PROVIDER:-none}"
+          EMB="${EMBEDDING_PROVIDER:-openai}"
+          SECRET_ARGS=()
+          case "$LLM" in
+            none) ;;
+            anthropic) [ -n "$ANTHROPIC_API_KEY_VALUE" ] || { echo "ANTHROPIC_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY_VALUE") ;;
+            openai) ;;
+            kimi) [ -n "$KIMI_API_KEY_VALUE" ] || { echo "KIMI_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="KIMI_API_KEY=$KIMI_API_KEY_VALUE") ;;
+            *) echo "vars.LLM_PROVIDER must be none, anthropic, openai or kimi" >&2; exit 1 ;;
+          esac
+          case "$EMB" in
+            openai) ;;
+            voyage) [ -n "$VOYAGE_API_KEY_VALUE" ] || { echo "VOYAGE_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="VOYAGE_API_KEY=$VOYAGE_API_KEY_VALUE") ;;
+            *) echo "vars.EMBEDDING_PROVIDER must be openai or voyage" >&2; exit 1 ;;
+          esac
+          if [ "$LLM" = openai ] || [ "$EMB" = openai ]; then
+            [ -n "$OPENAI_API_KEY_VALUE" ] || { echo "OPENAI_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="OPENAI_API_KEY=$OPENAI_API_KEY_VALUE")
+          fi
+          # Online sources (U5): each key is written only when its source is switched on.
+          if [ "$EXTERNAL_WEATHER_ENABLED" = true ]; then
+            [ -n "$OPENWEATHER_API_KEY_VALUE" ] || { echo "OPENWEATHER_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY_VALUE")
+          fi
+          if [ "$EXTERNAL_ATTRACTIONS_ENABLED" = true ]; then
+            [ -n "$GOOGLE_PLACES_API_KEY_VALUE" ] || { echo "GOOGLE_PLACES_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="GOOGLE_PLACES_API_KEY=$GOOGLE_PLACES_API_KEY_VALUE")
+          fi
+          case "$EXTERNAL_HOTELS_PROVIDER" in
+            none) ;;
+            booking) [ -n "$BOOKING_API_KEY_VALUE" ] || { echo "BOOKING_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="BOOKING_API_KEY=$BOOKING_API_KEY_VALUE") ;;
+            *) echo "vars.EXTERNAL_HOTELS_PROVIDER must be none or booking" >&2; exit 1 ;;
+          esac
+          kubectl -n "$NAMESPACE" create secret generic travel-assistant-secrets \
+            --from-literal=SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" \
+            --from-literal=APP_JWT_SECRET="$APP_JWT_SECRET" \
+            "${SECRET_ARGS[@]}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+      - name: Helm upgrade
+        run: |
+          helm upgrade --install "$RELEASE" deploy/helm/travel-assistant -n "$NAMESPACE" \
+            --set app.image.repository="$IMAGE" \
+            --set app.image.tag="${{ github.sha }}" \
+            --set app.existingSecret=travel-assistant-secrets \
+            --set ingress.host="${{ vars.STAGING_HOST }}" \
+            --set tls.acmeEmail="${{ vars.ACME_EMAIL }}" \
+            --set llm.provider="${{ vars.LLM_PROVIDER }}" \
+            --set llm.anthropic.model="${{ vars.ANTHROPIC_MODEL }}" \
+            --set llm.openai.model="${{ vars.OPENAI_MODEL }}" \
+            --set llm.kimi.model="${{ vars.KIMI_MODEL }}" \
+            --set embedding.provider="${{ vars.EMBEDDING_PROVIDER }}" \
+            --set externalInfo.weather.enabled="${{ vars.EXTERNAL_WEATHER_ENABLED || 'false' }}" \
+            --set externalInfo.attractions.enabled="${{ vars.EXTERNAL_ATTRACTIONS_ENABLED || 'false' }}" \
+            --set externalInfo.hotels.provider="${{ vars.EXTERNAL_HOTELS_PROVIDER || 'none' }}" \
+            --wait --timeout 5m
+      - name: Smoke test (sign in, send a message, sign out)
+        env:
+          SMOKE_USERNAME: ${{ secrets.STAGING_SMOKE_USERNAME }}
+          SMOKE_PASSWORD: ${{ secrets.STAGING_SMOKE_PASSWORD }}
+        run: ./scripts/smoke.sh "https://${{ vars.STAGING_HOST }}"
+
+  deploy-production:
+    name: Deploy to production (manual approval)
+    # A version tag, or a manual run from main (review R-01). A manual run from another branch is not
+    # offered for production: it would deploy an image built from a branch nobody reviewed.
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: [image]
+    runs-on: ubuntu-latest
+    # The production environment requires a reviewer approval before the job runs.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBECONFIG_B64" | base64 -d > "$HOME/.kube/config"
+      - name: Application Secret from the CI secret store
+        # Same contract as staging. The production Secret carries only the chosen provider's key.
+        env:
+          SPRING_DATASOURCE_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+          APP_JWT_SECRET: ${{ secrets.PRODUCTION_JWT_SECRET }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          EMBEDDING_PROVIDER: ${{ vars.EMBEDDING_PROVIDER }}
+          ANTHROPIC_API_KEY_VALUE: ${{ secrets.PRODUCTION_ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY_VALUE: ${{ secrets.PRODUCTION_OPENAI_API_KEY }}
+          VOYAGE_API_KEY_VALUE: ${{ secrets.PRODUCTION_VOYAGE_API_KEY }}
+          KIMI_API_KEY_VALUE: ${{ secrets.PRODUCTION_KIMI_API_KEY }}
+          # Online sources (U5): a switch from vars, defaulting to off; its key is required only when on.
+          EXTERNAL_WEATHER_ENABLED: ${{ vars.EXTERNAL_WEATHER_ENABLED || 'false' }}
+          EXTERNAL_ATTRACTIONS_ENABLED: ${{ vars.EXTERNAL_ATTRACTIONS_ENABLED || 'false' }}
+          EXTERNAL_HOTELS_PROVIDER: ${{ vars.EXTERNAL_HOTELS_PROVIDER || 'none' }}
+          OPENWEATHER_API_KEY_VALUE: ${{ secrets.PRODUCTION_OPENWEATHER_API_KEY }}
+          GOOGLE_PLACES_API_KEY_VALUE: ${{ secrets.PRODUCTION_GOOGLE_PLACES_API_KEY }}
+          BOOKING_API_KEY_VALUE: ${{ secrets.PRODUCTION_BOOKING_API_KEY }}
+        run: |
+          set -eu
+          # Change request 2: same key check as staging; the chat and embedding keys are each written once.
+          LLM="${LLM_PROVIDER:-none}"
+          EMB="${EMBEDDING_PROVIDER:-openai}"
+          SECRET_ARGS=()
+          case "$LLM" in
+            none) ;;
+            anthropic) [ -n "$ANTHROPIC_API_KEY_VALUE" ] || { echo "ANTHROPIC_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY_VALUE") ;;
+            openai) ;;
+            kimi) [ -n "$KIMI_API_KEY_VALUE" ] || { echo "KIMI_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="KIMI_API_KEY=$KIMI_API_KEY_VALUE") ;;
+            *) echo "vars.LLM_PROVIDER must be none, anthropic, openai or kimi" >&2; exit 1 ;;
+          esac
+          case "$EMB" in
+            openai) ;;
+            voyage) [ -n "$VOYAGE_API_KEY_VALUE" ] || { echo "VOYAGE_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="VOYAGE_API_KEY=$VOYAGE_API_KEY_VALUE") ;;
+            *) echo "vars.EMBEDDING_PROVIDER must be openai or voyage" >&2; exit 1 ;;
+          esac
+          if [ "$LLM" = openai ] || [ "$EMB" = openai ]; then
+            [ -n "$OPENAI_API_KEY_VALUE" ] || { echo "OPENAI_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="OPENAI_API_KEY=$OPENAI_API_KEY_VALUE")
+          fi
+          # Online sources (U5): each key is written only when its source is switched on.
+          if [ "$EXTERNAL_WEATHER_ENABLED" = true ]; then
+            [ -n "$OPENWEATHER_API_KEY_VALUE" ] || { echo "OPENWEATHER_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY_VALUE")
+          fi
+          if [ "$EXTERNAL_ATTRACTIONS_ENABLED" = true ]; then
+            [ -n "$GOOGLE_PLACES_API_KEY_VALUE" ] || { echo "GOOGLE_PLACES_API_KEY secret is empty" >&2; exit 1; }
+            SECRET_ARGS+=(--from-literal="GOOGLE_PLACES_API_KEY=$GOOGLE_PLACES_API_KEY_VALUE")
+          fi
+          case "$EXTERNAL_HOTELS_PROVIDER" in
+            none) ;;
+            booking) [ -n "$BOOKING_API_KEY_VALUE" ] || { echo "BOOKING_API_KEY secret is empty" >&2; exit 1; }
+              SECRET_ARGS+=(--from-literal="BOOKING_API_KEY=$BOOKING_API_KEY_VALUE") ;;
+            *) echo "vars.EXTERNAL_HOTELS_PROVIDER must be none or booking" >&2; exit 1 ;;
+          esac
+          kubectl -n "$NAMESPACE" create secret generic travel-assistant-secrets \
+            --from-literal=SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" \
+            --from-literal=APP_JWT_SECRET="$APP_JWT_SECRET" \
+            "${SECRET_ARGS[@]}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+      - name: Helm upgrade
+        run: |
+          helm upgrade --install "$RELEASE" deploy/helm/travel-assistant -n "$NAMESPACE" \
+            --set app.image.repository="$IMAGE" \
+            --set app.image.tag="${{ github.sha }}" \
+            --set app.existingSecret=travel-assistant-secrets \
+            --set ingress.host="${{ vars.PRODUCTION_HOST }}" \
+            --set tls.acmeEmail="${{ vars.ACME_EMAIL }}" \
+            --set llm.provider="${{ vars.LLM_PROVIDER }}" \
+            --set llm.anthropic.model="${{ vars.ANTHROPIC_MODEL }}" \
+            --set llm.openai.model="${{ vars.OPENAI_MODEL }}" \
+            --set llm.kimi.model="${{ vars.KIMI_MODEL }}" \
+            --set embedding.provider="${{ vars.EMBEDDING_PROVIDER }}" \
+            --set externalInfo.weather.enabled="${{ vars.EXTERNAL_WEATHER_ENABLED || 'false' }}" \
+            --set externalInfo.attractions.enabled="${{ vars.EXTERNAL_ATTRACTIONS_ENABLED || 'false' }}" \
+            --set externalInfo.hotels.provider="${{ vars.EXTERNAL_HOTELS_PROVIDER || 'none' }}" \
+            --set app.replicas=2 \
+            --wait --timeout 5m
+      - name: Smoke test
+        env:
+          SMOKE_USERNAME: ${{ secrets.PRODUCTION_SMOKE_USERNAME }}
+          SMOKE_PASSWORD: ${{ secrets.PRODUCTION_SMOKE_PASSWORD }}
+        run: ./scripts/smoke.sh "https://${{ vars.PRODUCTION_HOST }}"
+      # The first production deploy has no earlier release: helm rollback then fails, and the
+      # previous revision is the rollback target from the second deploy on.
+      - name: Roll back on failure
+        if: failure()
+        run: helm rollback "$RELEASE" -n "$NAMESPACE" --wait

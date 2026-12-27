@@ -1,0 +1,96 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "travel-assistant.fullname" . }}
+  labels:
+    {{- include "travel-assistant.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "travel-assistant.appSelectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    # Application port: only from the ingress controller's namespace.
+    - ports:
+        - port: {{ .Values.app.port }}
+          protocol: TCP
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.ingressNamespace | quote }}
+    # Management port: from the monitoring namespace. Kubelet probes come from the node, and whether
+    # the CNI admits node traffic through this policy depends on the network plugin (review R-08).
+    # When networkPolicy.probeCidr is set, the node CIDR is admitted explicitly; otherwise the probe
+    # path must be confirmed in staging.
+    - ports:
+        - port: {{ .Values.app.managementPort }}
+          protocol: TCP
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace | quote }}
+        {{- if .Values.networkPolicy.probeCidr }}
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.probeCidr | quote }}
+        {{- end }}
+{{- if .Values.postgresql.enabled }}
+---
+# PostgreSQL: only the application pods may connect (review R-23). Without this, any pod in the
+# cluster could open port 5432 on the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "travel-assistant.fullname" . }}-postgresql
+  labels:
+    {{- include "travel-assistant.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "travel-assistant.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgresql
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      from:
+        - podSelector:
+            matchLabels:
+              {{- include "travel-assistant.appSelectorLabels" . | nindent 14 }}
+{{- end }}
+{{- if .Values.qdrant.enabled }}
+---
+# Qdrant (U4): only the application pods may reach its REST port. The probe rule follows the same
+# CNI caveat as the management port (review R-08).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "travel-assistant.fullname" . }}-qdrant
+  labels:
+    {{- include "travel-assistant.labels" . | nindent 4 }}
+    app.kubernetes.io/component: qdrant
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "travel-assistant.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: qdrant
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: {{ .Values.qdrant.port }}
+          protocol: TCP
+      from:
+        - podSelector:
+            matchLabels:
+              {{- include "travel-assistant.appSelectorLabels" . | nindent 14 }}
+        {{- if .Values.networkPolicy.probeCidr }}
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.probeCidr | quote }}
+        {{- end }}
+{{- end }}
+{{- end }}

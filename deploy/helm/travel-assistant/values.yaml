@@ -1,0 +1,182 @@
+# Default values for travel-assistant.
+# Secrets are never stored here. Either set app.existingSecret to a Secret you
+# created, or pass values with --set-file / --set at install time.
+
+app:
+  image:
+    # Set by the pipeline per environment: repository is the GitHub Container
+    # Registry path; tag is the commit SHA (--set app.image.tag=<sha>).
+    repository: ghcr.io/your-owner/springai-travel-assistant
+    tag: ""
+    pullPolicy: IfNotPresent
+  # One replica by default (infrastructure spec SC1.3, review R-19). Scale per environment.
+  replicas: 1
+  port: 8080
+  # Health probes and actuator endpoints. Not in the Service or the ingress.
+  managementPort: 8081
+  profile: prod
+  # Name of a Secret that holds the keys listed in templates/secret.yaml.
+  # Leave empty to have the chart create one from secrets.* below.
+  existingSecret: ""
+  env:
+    SPRING_DATASOURCE_USERNAME: travel_agent
+    SPRING_AI_VECTORSTORE_QDRANT_PORT: "6334"
+    # Base URL of the cluster OpenTelemetry collector, for example http://otel-collector.observability:4318.
+    # The traces path /v1/traces is appended by the application. Required per environment: when empty
+    # the application still creates traces but exports none (review R-22). Set it in the pipeline.
+    OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+secrets:
+  # Only used when app.existingSecret is empty. Production should always set
+  # app.existingSecret to a Secret created by the pipeline from the CI store.
+  postgresPassword: ""
+  jwtSecret: ""
+  # One key per chat model provider (change request 1). The Secret holds only the key of the
+  # provider in llm.provider; the others are never written.
+  anthropicApiKey: ""
+  openaiApiKey: ""
+  kimiApiKey: ""
+  # Embedding keys (change request 2, Part B; change request 3, Change 1). OPENAI_API_KEY is needed
+  # when llm.provider or embedding.provider is openai, and is written once. VOYAGE_API_KEY is needed
+  # only when embedding.provider is voyage. The chart fails to render when a needed key is empty
+  # and it creates the Secret (templates/secret.yaml).
+  voyageApiKey: ""
+  # Online-source keys (U5, BR5.x). Each is written only when its source is switched on below, and
+  # the chart fails to render when a switched-on source has no key and the chart creates the Secret.
+  openWeatherApiKey: ""
+  googlePlacesApiKey: ""
+  bookingApiKey: ""
+  # Development profile only (BR1.10): passwords for the fixture accounts.
+  travellerPassword: ""
+  administratorPassword: ""
+
+llm:
+  # Chat model provider (change request 1, BR1.15): none, anthropic, openai, or kimi. The walking
+  # skeleton keeps none: its chat reply is fixed and no model is called. Outside the dev profile the
+  # chosen provider's key is required when the chart creates the Secret (see templates/secret.yaml).
+  provider: none
+  # The model name each provider serves. Required when that provider is chosen; the chart fails to
+  # render without it. Set per environment in the pipeline.
+  anthropic:
+    model: ""
+  openai:
+    model: ""
+  kimi:
+    model: ""
+
+embedding:
+  # Embedding provider (change request 2, Part A): openai (default, text-embedding-3-small at 1,536)
+  # or voyage (voyage-4 at 1,024). Kimi offers no embeddings API. The dimension is fixed per
+  # provider in the application configuration. Startup needs the chosen provider's key:
+  # OPENAI_API_KEY or VOYAGE_API_KEY. Switching provider or model requires a rebuilt collection
+  # (infrastructure-specification.md, embedding rebuild rule).
+  provider: openai
+  openai:
+    model: text-embedding-3-small
+  voyage:
+    model: voyage-4
+
+externalInfo:
+  # Online sources for plans (U5, FR5.1 to FR5.3). Each is off by default; an off source is never
+  # called and reports itself as unavailable (US5.4). Switch a source on only with its key in the
+  # Secret (secrets.*ApiKey, or app.existingSecret created by the pipeline).
+  weather:
+    enabled: false
+  attractions:
+    enabled: false
+  hotels:
+    # none (default) or booking. Booking.com is a stub until open item 3 is settled.
+    provider: none
+
+ingress:
+  enabled: true
+  className: nginx
+  # Required when ingress.enabled is true (review R-24): set per environment in the pipeline.
+  host: ""
+  annotations: {}
+
+tls:
+  # cert-manager issues the certificate for ingress.host.
+  enabled: true
+  clusterIssuer: letsencrypt-prod
+  # Create the ClusterIssuer from this chart. Set false if cert-manager issuers
+  # are managed elsewhere.
+  createClusterIssuer: true
+  # Required when the chart creates the ClusterIssuer (review R-24): set per environment.
+  acmeEmail: ""
+
+postgresql:
+  # Set enabled: false and fill externalHost to use a managed PostgreSQL 15.
+  enabled: true
+  externalHost: ""
+  image: postgres:15
+  database: travel_agent
+  username: travel_agent
+  storage: 10Gi
+  storageClass: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+qdrant:
+  # Set enabled: false and fill externalHost to use an existing Qdrant.
+  enabled: true
+  externalHost: ""
+  # REST API port the knowledge base calls (app.knowledge.qdrant.url, U4). The gRPC port is unused.
+  port: 6333
+  image: qdrant/qdrant:v1.15.1
+  collection: knowledge_custom
+  storage: 10Gi
+  storageClass: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+networkPolicy:
+  enabled: true
+  ingressNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+  # CIDR of the cluster nodes, when the probe path needs it (review R-08). Kubelet probes come from
+  # the node; whether the CNI lets node traffic reach a pod depends on the network plugin. Empty
+  # means no node rule is rendered, so the probe path is CNI-dependent and must be confirmed in
+  # staging. Set it to the node CIDR when the staging check shows the probes are blocked.
+  probeCidr: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL

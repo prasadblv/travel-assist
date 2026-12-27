@@ -1,0 +1,308 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR6.1",
+    "FR6.2",
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11",
+    "NFR12",
+    "NFR13",
+    "NFR14",
+    "NFR15",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR2.6",
+    "NFR2.7",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR2.12",
+    "NFR2.13",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.5",
+    "NFR5.6"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md"
+    },
+    {
+      "id": "FR6.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md"
+    },
+    {
+      "id": "NFR1",
+      "status": "Deferred",
+      "target": "u3-planning"
+    },
+    {
+      "id": "NFR2",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR3",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR4",
+      "status": "N/A",
+      "target": "owned by u5-external-info; not applicable to u1 (Q4 A)"
+    },
+    {
+      "id": "NFR5",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR6",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR7",
+      "status": "Deferred",
+      "target": "u3-planning"
+    },
+    {
+      "id": "NFR8",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR9",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR10",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR11",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR12",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR13",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR14",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR15",
+      "status": "Deferred",
+      "target": "u3-planning"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "monitoring-design.md"
+    }
+  ]
+}

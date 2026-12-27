@@ -1,0 +1,13 @@
+{{- if .Values.app.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "travel-assistant.fullname" . }}
+  labels:
+    {{- include "travel-assistant.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.app.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "travel-assistant.appSelectorLabels" . | nindent 6 }}
+{{- end }}

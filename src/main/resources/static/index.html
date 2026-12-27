@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Travel Assistant</title>
+    <link rel="stylesheet" href="/app.css">
+  </head>
+  <body>
+    <main>
+      <!-- Sign-in page (BR6.1). Shown whenever there is no token in page memory. -->
+      <section id="sign-in-page" data-testid="sign-in-page">
+        <h1>Sign in</h1>
+        <form id="sign-in-form" data-testid="sign-in-form">
+          <label for="sign-in-username">Username</label>
+          <input id="sign-in-username" name="username" type="text" autocomplete="username"
+                 required data-testid="sign-in-username-input">
+          <label for="sign-in-password">Password</label>
+          <input id="sign-in-password" name="password" type="password" autocomplete="current-password"
+                 required data-testid="sign-in-password-input">
+          <button type="submit" data-testid="sign-in-submit-button">Sign in</button>
+        </form>
+        <p id="sign-in-message" role="alert" data-testid="sign-in-message"></p>
+      </section>
+
+      <!-- Minimal chat page at /chat (BR6.2). One message box, one reply area, no plan. -->
+      <section id="chat-page" data-testid="chat-page" hidden>
+        <header>
+          <h1>Travel Assistant</h1>
+          <div>
+            <button type="button" id="knowledge-button" data-testid="knowledge-button" hidden>Knowledge base</button>
+            <button type="button" id="account-button" data-testid="account-button">Account</button>
+            <button type="button" id="sign-out-button" data-testid="sign-out-button">Sign out</button>
+          </div>
+        </header>
+        <div id="chat-messages" data-testid="chat-messages" aria-live="polite"></div>
+        <form id="chat-form" data-testid="chat-form">
+          <label for="chat-input">Message</label>
+          <textarea id="chat-input" name="message" rows="3" required
+                    data-testid="chat-message-input"></textarea>
+          <button type="submit" data-testid="chat-send-button">Send</button>
+        </form>
+      </section>
+
+      <!-- Account view (Screen 6, BR1.31). A view of this page: the address stays /chat. -->
+      <section id="account-page" data-testid="account-page" hidden>
+        <header>
+          <h1>Account</h1>
+          <div>
+            <button type="button" id="account-back-button" data-testid="account-back-button">Back to chat</button>
+            <button type="button" id="account-sign-out-button" data-testid="account-sign-out-button">Sign out</button>
+          </div>
+        </header>
+        <p id="account-profile" data-testid="account-profile" aria-live="polite"></p>
+
+        <h2>Change password</h2>
+        <form id="password-form" data-testid="password-form">
+          <label for="current-password">Current password</label>
+          <input id="current-password" name="currentPassword" type="password"
+                 autocomplete="current-password" required data-testid="password-current-input">
+          <label for="new-password">New password</label>
+          <input id="new-password" name="newPassword" type="password"
+                 autocomplete="new-password" required aria-describedby="password-rule-hint"
+                 data-testid="password-new-input">
+          <p id="password-rule-hint">At least 12 characters, with a letter and a digit.</p>
+          <label for="confirm-password">Confirm new password</label>
+          <input id="confirm-password" name="confirmPassword" type="password"
+                 autocomplete="new-password" required data-testid="password-confirm-input">
+          <button type="submit" data-testid="password-save-button">Save password</button>
+        </form>
+        <p id="password-message" aria-live="polite" data-testid="password-message"></p>
+
+        <!-- Administrators only (BR1.32). The server enforces the role too (BR1.20). -->
+        <section id="create-account-section" data-testid="create-account-section" hidden>
+          <h2>Create account</h2>
+          <form id="create-account-form" data-testid="create-account-form">
+            <label for="new-username">Username</label>
+            <input id="new-username" name="username" type="text" autocomplete="off" required
+                   data-testid="create-account-username-input">
+            <label for="new-email">Email</label>
+            <input id="new-email" name="email" type="email" autocomplete="off" required
+                   data-testid="create-account-email-input">
+            <label for="new-initial-password">Initial password</label>
+            <input id="new-initial-password" name="initialPassword" type="password"
+                   autocomplete="new-password" required aria-describedby="password-rule-hint"
+                   data-testid="create-account-password-input">
+            <label for="new-role">Role</label>
+            <select id="new-role" name="role" required data-testid="create-account-role-select">
+              <option value="TRAVELLER">Traveller</option>
+              <option value="ADMINISTRATOR">Administrator</option>
+            </select>
+            <button type="submit" data-testid="create-account-submit-button">Create account</button>
+          </form>
+          <p id="create-account-message" aria-live="polite" data-testid="create-account-message"></p>
+        </section>
+      </section>
+
+      <!-- Knowledge base view (Screen 4, BR4.1). Administrators only, shown from /chat (BR1.31). -->
+      <section id="knowledge-page" data-testid="knowledge-page" hidden>
+        <header>
+          <h1>Knowledge base</h1>
+          <div>
+            <button type="button" id="knowledge-back-button" data-testid="knowledge-back-button">Back to chat</button>
+            <button type="button" id="knowledge-sign-out-button" data-testid="knowledge-sign-out-button">Sign out</button>
+          </div>
+        </header>
+
+        <h2>Load a document</h2>
+        <form id="load-form" data-testid="load-form">
+          <label for="load-file">Document (.txt or .md, up to 1 MB)</label>
+          <input id="load-file" name="file" type="file" accept=".txt,.md" required data-testid="load-file-input">
+          <label for="load-title">Title</label>
+          <input id="load-title" name="title" type="text" maxlength="200" required data-testid="load-title-input">
+          <label for="load-author">Author (optional)</label>
+          <input id="load-author" name="author" type="text" maxlength="200" data-testid="load-author-input">
+          <label for="load-source-type">Source type (optional)</label>
+          <select id="load-source-type" name="sourceType" data-testid="load-source-type-select">
+            <option value="">Not set</option>
+            <option value="text">Text</option>
+            <option value="guide">Guide</option>
+            <option value="itinerary">Itinerary</option>
+            <option value="other">Other</option>
+          </select>
+          <button type="submit" data-testid="load-submit-button">Load document</button>
+        </form>
+        <p id="load-message" aria-live="polite" data-testid="load-message"></p>
+
+        <h2>Documents</h2>
+        <ul id="document-list" data-testid="document-list"></ul>
+        <button type="button" id="documents-more-button" data-testid="documents-more-button" hidden>Show more</button>
+
+        <!-- Replace a document (AC4.3.1). Opened from a document row; the id is kept. -->
+        <section id="replace-section" data-testid="replace-section" hidden>
+          <h2>Replace document</h2>
+          <p id="replace-target" data-testid="replace-target"></p>
+          <form id="replace-form" data-testid="replace-form">
+            <label for="replace-file">New document (.txt or .md, up to 1 MB)</label>
+            <input id="replace-file" name="file" type="file" accept=".txt,.md" required data-testid="replace-file-input">
+            <label for="replace-title">Title</label>
+            <input id="replace-title" name="title" type="text" maxlength="200" required data-testid="replace-title-input">
+            <label for="replace-author">Author (optional)</label>
+            <input id="replace-author" name="author" type="text" maxlength="200" data-testid="replace-author-input">
+            <button type="submit" data-testid="replace-submit-button">Replace document</button>
+            <button type="button" id="replace-cancel-button" data-testid="replace-cancel-button">Cancel</button>
+          </form>
+          <p id="replace-message" aria-live="polite" data-testid="replace-message"></p>
+        </section>
+
+        <h2>Test a query</h2>
+        <form id="test-form" data-testid="test-form">
+          <label for="test-query">Query (up to 1,000 characters)</label>
+          <input id="test-query" name="query" type="text" maxlength="1000" required data-testid="test-query-input">
+          <label for="test-top-k">Matches to show (1 to 20)</label>
+          <select id="test-top-k" name="topK" data-testid="test-top-k-select">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+          </select>
+          <button type="submit" data-testid="test-submit-button">Search</button>
+        </form>
+        <ol id="test-results" data-testid="test-results"></ol>
+        <p id="test-message" aria-live="polite" data-testid="test-message"></p>
+
+        <!-- Confirmation before a delete (AC4.3.2). -->
+        <dialog id="delete-dialog" data-testid="delete-dialog">
+          <p id="delete-prompt" data-testid="delete-prompt"></p>
+          <button type="button" id="delete-confirm-button" data-testid="delete-confirm-button">Delete</button>
+          <button type="button" id="delete-cancel-button" data-testid="delete-cancel-button">Cancel</button>
+        </dialog>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

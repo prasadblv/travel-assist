@@ -1,0 +1,10 @@
+# Development profile. Adds the fixture accounts (BR1.10). Passwords come from the
+# environment; StartupChecks refuses to start if they are missing or weak (BR1.14).
+app:
+  fixtures:
+    traveller-username: traveller
+    traveller-email: traveller@example.test
+    traveller-password: ${TRAVELLER_PASSWORD:}
+    administrator-username: administrator
+    administrator-email: administrator@example.test
+    administrator-password: ${ADMINISTRATOR_PASSWORD:}

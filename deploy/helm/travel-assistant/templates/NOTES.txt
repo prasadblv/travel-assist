@@ -1,0 +1,14 @@
+Travel Assistant is deployed as release "{{ .Release.Name }}".
+
+Application URL: https://{{ .Values.ingress.host }}
+{{- if not .Values.ingress.enabled }}
+Ingress is disabled. Reach the app with:
+  kubectl port-forward svc/{{ include "travel-assistant.fullname" . }} 8080:80
+{{- end }}
+
+Prerequisites checked by this chart:
+  - An ingress controller with the class "{{ .Values.ingress.className }}" must be running.
+  - cert-manager must be installed for TLS{{ if .Values.tls.createClusterIssuer }} (ClusterIssuer "{{ .Values.tls.clusterIssuer }}" is created by this release){{ end }}.
+  - The DNS record for {{ .Values.ingress.host }} must point at the ingress controller.
+
+Health: https://{{ .Values.ingress.host }}/actuator/health

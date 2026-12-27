@@ -1,0 +1,47 @@
+{{- $embedding := .Values.embedding.provider | default "openai" }}
+{{- if not (has $embedding (list "openai" "voyage")) }}
+{{- fail (printf "embedding.provider must be openai or voyage; got %q" $embedding) }}
+{{- end }}
+{{- $provider := .Values.llm.provider | default "none" }}
+{{- if not (has $provider (list "none" "anthropic" "openai" "kimi")) }}
+{{- fail (printf "llm.provider must be none, anthropic, openai or kimi; got %q" $provider) }}
+{{- end }}
+{{- /* A chosen provider needs its model name (change request 1, BR1.15); the key is in the Secret. */}}
+{{- if eq $provider "anthropic" }}
+{{- $_ := required "llm.anthropic.model is required when llm.provider is anthropic" .Values.llm.anthropic.model }}
+{{- else if eq $provider "openai" }}
+{{- $_ := required "llm.openai.model is required when llm.provider is openai" .Values.llm.openai.model }}
+{{- else if eq $provider "kimi" }}
+{{- $_ := required "llm.kimi.model is required when llm.provider is kimi" .Values.llm.kimi.model }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "travel-assistant.fullname" . }}-config
+  labels:
+    {{- include "travel-assistant.labels" . | nindent 4 }}
+data:
+  SPRING_PROFILES_ACTIVE: {{ .Values.app.profile | quote }}
+  SPRING_DATASOURCE_URL: {{ printf "jdbc:postgresql://%s:5432/%s" (include "travel-assistant.postgresHost" .) .Values.postgresql.database | quote }}
+  SPRING_AI_VECTORSTORE_QDRANT_HOST: {{ include "travel-assistant.qdrantHost" . | quote }}
+  SPRING_AI_VECTORSTORE_QDRANT_COLLECTION_NAME: {{ .Values.qdrant.collection | quote }}
+  {{- /* Knowledge base (U4): the Qdrant REST address only, never a key. */}}
+  QDRANT_URL: {{ printf "http://%s:%d" (include "travel-assistant.qdrantHost" .) (int .Values.qdrant.port) | quote }}
+  MANAGEMENT_SERVER_PORT: {{ .Values.app.managementPort | quote }}
+  LLM_PROVIDER: {{ $provider | quote }}
+  ANTHROPIC_MODEL: {{ .Values.llm.anthropic.model | default "" | quote }}
+  OPENAI_MODEL: {{ .Values.llm.openai.model | default "" | quote }}
+  KIMI_MODEL: {{ .Values.llm.kimi.model | default "" | quote }}
+  {{- /* Embedding settings (change request 2, Part B): provider and model names only, never keys. */}}
+  EMBEDDING_PROVIDER: {{ $embedding | quote }}
+  OPENAI_EMBEDDING_MODEL: {{ .Values.embedding.openai.model | default "" | quote }}
+  VOYAGE_EMBEDDING_MODEL: {{ .Values.embedding.voyage.model | default "" | quote }}
+  {{- /* Online sources (U5): switches and the hotel provider name only, never keys. */}}
+  EXTERNAL_WEATHER_ENABLED: {{ .Values.externalInfo.weather.enabled | quote }}
+  EXTERNAL_ATTRACTIONS_ENABLED: {{ .Values.externalInfo.attractions.enabled | quote }}
+  EXTERNAL_HOTELS_PROVIDER: {{ .Values.externalInfo.hotels.provider | default "none" | quote }}
+  {{- range $key, $value := .Values.app.env }}
+  {{- if $value }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- end }}

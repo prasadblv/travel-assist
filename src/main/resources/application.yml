@@ -1,0 +1,148 @@
+# Production-safe defaults. Every secret and host comes from the environment (NFR15, BR1.11).
+# Profiles: dev adds the fixture accounts (BR1.10); prod adds nothing.
+spring:
+  application:
+    name: travel-assistant
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/travel_agent}
+    username: ${SPRING_DATASOURCE_USERNAME:travel_agent}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      # Set above the document limit (app.knowledge.max-upload-bytes, 1 MiB) so that the service,
+      # not the servlet container, gives the refusal with its field name (BR4.2, BR4.3).
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  http2:
+    enabled: true
+
+# Health probes and metrics live on a separate management port that the ingress
+# does not route (R1.5, NFR13). The NetworkPolicy restricts it to probe and monitoring traffic.
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+
+app:
+  jwt:
+    # Token signing key. Required: startup stops when it is empty or shorter than 32 bytes (BR1.11).
+    signing-key: ${APP_JWT_SECRET:}
+  purge:
+    # Daily purge of expired token revocations and the shared purge operations (R1.4, BR1.8).
+    cron: "0 15 3 * * *"
+  otel:
+    # Base URL of the cluster OTLP collector, for example http://otel-collector:4318.
+    # Empty means traces are created but not exported (documented in deploy values).
+    exporter-endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:}
+  llm:
+    # Chat model provider (change request 1, BR1.15): none, anthropic, openai, or kimi.
+    # none is the walking-skeleton default: the chat reply is fixed and no model is called.
+    provider: ${LLM_PROVIDER:none}
+    # Each provider: the base URL, the model name (required when the provider is chosen), the API
+    # key (from an environment variable, never a literal), the call timeout, and the reply limit.
+    anthropic:
+      base-url: https://api.anthropic.com
+      model: ${ANTHROPIC_MODEL:}
+      api-key: ${ANTHROPIC_API_KEY:}
+      timeout: 60s
+      max-tokens: 1024
+    openai:
+      base-url: https://api.openai.com/v1
+      model: ${OPENAI_MODEL:}
+      api-key: ${OPENAI_API_KEY:}
+      timeout: 60s
+      max-tokens: 1024
+    kimi:
+      base-url: https://api.moonshot.ai/v1
+      model: ${KIMI_MODEL:}
+      api-key: ${KIMI_API_KEY:}
+      timeout: 60s
+      max-tokens: 1024
+  embedding:
+    # Embedding provider (change request 2, Part A): openai (default) or voyage. Kimi offers no
+    # embeddings API, so it is not a choice. The default needs OPENAI_API_KEY: startup refuses
+    # without it. The vector size is fixed per provider here; the collection must match it.
+    # Switching provider or model changes the vector space: rebuild the collection first
+    # (infrastructure-specification.md, embedding rebuild rule).
+    provider: ${EMBEDDING_PROVIDER:openai}
+    openai:
+      base-url: https://api.openai.com/v1
+      model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+      dimensions: 1536
+      api-key: ${OPENAI_API_KEY:}
+      timeout: 30s
+      batch-size: 100
+    voyage:
+      base-url: https://ai.mongodb.com/v1
+      model: ${VOYAGE_EMBEDDING_MODEL:voyage-4}
+      dimensions: 1024
+      api-key: ${VOYAGE_API_KEY:}
+      timeout: 30s
+      batch-size: 100
+  knowledge:
+    # Knowledge base (unit u4-knowledge, FR3.1 to FR3.4). The physical collection name is built from
+    # this base plus the embedding provider, model and dimension (change request 2, BR1.17).
+    collection-base: knowledge_custom
+    # Startup creates the collection when absent and refuses a stored dimension that differs (BR4.9).
+    # Tests that do not run Qdrant turn this off.
+    startup-check: ${KNOWLEDGE_STARTUP_CHECK:true}
+    qdrant:
+      # Qdrant REST API (port 6333). The API key is optional: the chart keeps Qdrant inside the
+      # cluster behind a NetworkPolicy and creates no key (infrastructure-specification.md).
+      url: ${QDRANT_URL:http://localhost:6333}
+      api-key: ${QDRANT_API_KEY:}
+      timeout: 5s
+    chunk-size: 1000
+    chunk-overlap: 150
+    max-upload-bytes: 1048576
+    default-top-k: 5
+    max-top-k: 20
+    plan-top-k: 5
+    excerpt-characters: 300
+  external:
+    # Online sources for plans (U5, FR5.1 to FR5.3). Each source is off by default: an off source is
+    # never called and reports itself as unavailable (US5.4). A source that is switched on needs its
+    # own key from an environment variable; startup refuses without it (ExternalInfoSettings).
+    weather:
+      enabled: ${EXTERNAL_WEATHER_ENABLED:false}
+      base-url: https://api.openweathermap.org
+      api-key: ${OPENWEATHER_API_KEY:}
+      timeout: 3s
+    attractions:
+      enabled: ${EXTERNAL_ATTRACTIONS_ENABLED:false}
+      base-url: https://places.googleapis.com/v1
+      api-key: ${GOOGLE_PLACES_API_KEY:}
+      timeout: 3s
+      search-radius-metres: 25000
+      max-results: 10
+    hotels:
+      # none (default) or booking. The booking adapter is a stub until open item 3 is settled.
+      provider: ${EXTERNAL_HOTELS_PROVIDER:none}
+      api-key: ${BOOKING_API_KEY:}
+      timeout: 3s
+  planning:
+    online-timeout: ${PLANNING_ONLINE_TIMEOUT:3s}
+    knowledge-timeout: ${PLANNING_KNOWLEDGE_TIMEOUT:5s}
+    model-timeout: ${PLANNING_MODEL_TIMEOUT:60s}
+    default-minimum-hotel-rating: ${PLANNING_DEFAULT_MINIMUM_HOTEL_RATING:4}
+    max-trip-days: ${PLANNING_MAX_TRIP_DAYS:30}
+    context-messages: ${PLANNING_CONTEXT_MESSAGES:6}

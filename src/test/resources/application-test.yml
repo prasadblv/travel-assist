@@ -1,0 +1,40 @@
+# Test-only settings. Passwords and the signing key here are test values, never production secrets.
+# Each test class runs with the dev and test profiles; this file wins over the dev placeholders.
+# Tests read the credentials below through com.travelassistant.TestSecrets (review R-05).
+management:
+  server:
+    port: 0
+app:
+  jwt:
+    signing-key: integration-test-signing-key-0123456789abcdef
+  fixtures:
+    traveller-password: Traveller-pass-1
+    administrator-password: Administrator-pass-2
+  otel:
+    exporter-endpoint: ""
+  knowledge:
+    # The walking-skeleton and identity tests do not run Qdrant; the knowledge integration test turns
+    # the check on against its own Qdrant container (BR4.9).
+    startup-check: false
+  embedding:
+    # Fake key so the context starts with the default OpenAI embedding provider (no call is made).
+    openai:
+      api-key: ${test.credentials.embedding-api-key}
+test:
+  credentials:
+    # Fake online-source keys (U5). Used by the external-information tests; no test calls a provider.
+    openweather-api-key: test-openweather-key-not-a-real-credential
+    google-places-api-key: test-google-places-key-not-a-real-credential
+    booking-api-key: test-booking-key-not-a-real-credential
+    # A fake embedding key; used to prove the key never reaches a log line (change request 2).
+    embedding-api-key: test-embedding-key-not-a-real-credential
+    # A password that fails the password rule (BR1.14); used to prove a weak fixture stops startup.
+    weak-password: short1
+    # A password that does not match the account; used to prove a refusal gives no hint (BR1.3).
+    wrong-password: Wrong-pass-999
+    # A fake provider key; used to prove the key never reaches a log line (BR1.16).
+    llm-api-key: test-llm-key-not-a-real-credential
+    # A password that meets the rule and replaces the current one in change-password tests (BR1.25).
+    replacement-password: Replacement-pass-3
+    # The initial password of an account an administrator creates in tests (BR1.23).
+    initial-password: Initial-pass-4

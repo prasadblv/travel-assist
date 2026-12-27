@@ -1,0 +1,128 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR6.1",
+    "FR6.2",
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11",
+    "NFR12",
+    "NFR13",
+    "NFR14",
+    "NFR15"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "security-requirements.md"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "security-requirements.md"
+    },
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "security-requirements.md"
+    },
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "FR6.2",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "NFR1",
+      "status": "Deferred",
+      "target": "u3-planning"
+    },
+    {
+      "id": "NFR2",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR3",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR4",
+      "status": "N/A",
+      "target": "owned by u5-external-info; not applicable to u1 (Q4 A)"
+    },
+    {
+      "id": "NFR5",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR6",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR7",
+      "status": "Deferred",
+      "target": "u3-planning"
+    },
+    {
+      "id": "NFR8",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR9",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR10",
+      "status": "Deferred",
+      "target": "performance-validation"
+    },
+    {
+      "id": "NFR11",
+      "status": "Deferred",
+      "target": "u4-knowledge"
+    },
+    {
+      "id": "NFR12",
+      "status": "OK",
+      "target": "observability-requirements.md"
+    },
+    {
+      "id": "NFR13",
+      "status": "OK",
+      "target": "tech-stack-decisions.md"
+    },
+    {
+      "id": "NFR14",
+      "status": "OK",
+      "target": "observability-requirements.md"
+    },
+    {
+      "id": "NFR15",
+      "status": "Deferred",
+      "target": "u3-planning"
+    }
+  ]
+}

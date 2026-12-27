@@ -1,0 +1,394 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "version": 1,
+  "writes": [
+    {
+      "path": "pom.xml"
+    },
+    {
+      "path": "checkstyle.xml"
+    },
+    {
+      "path": "mvnw"
+    },
+    {
+      "path": "mvnw.cmd"
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.properties"
+    },
+    {
+      "path": ".mvn/jvm.config"
+    },
+    {
+      "path": "Dockerfile"
+    },
+    {
+      "path": ".dockerignore"
+    },
+    {
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "path": "scripts/smoke.sh"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/TravelAssistantApplication.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/AuthController.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/AuthRequestAttributes.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/Caller.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/CallerAuthentication.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/CurrentCaller.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/IssuedToken.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/JdbcTokenRevocationStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/JdbcUserStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/LoginRequest.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/NewUser.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/PasswordRule.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/ProblemAuthenticationEntryPoint.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/Role.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/SecurityConfig.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/TokenAuthenticationFilter.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/TokenResponse.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/TokenRevocationStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/User.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/identity/UserStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ChatMessage.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ChatMessageRequest.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ChatReply.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ChatService.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/Conversation.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/ConversationStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/JdbcConversationStore.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/chat/MessageRole.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/JdbcPurgeLock.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/OpenTelemetryConfig.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/PurgeLock.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/PurgeOperation.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/PurgeResult.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/RequestLogFilter.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/StartupChecks.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/platform/WebPageController.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/shared/ApiException.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/shared/ClockConfig.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/shared/GlobalExceptionHandler.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/shared/ProblemResponses.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/shared/Problems.java"
+    },
+    {
+      "path": "src/main/resources/application.yml"
+    },
+    {
+      "path": "src/main/resources/application-dev.yml"
+    },
+    {
+      "path": "src/main/resources/application-prod.yml"
+    },
+    {
+      "path": "src/main/resources/db/migration/V1__skeleton.sql"
+    },
+    {
+      "path": "src/main/resources/static/index.html"
+    },
+    {
+      "path": "src/main/resources/static/app.js"
+    },
+    {
+      "path": "src/main/resources/static/app.css"
+    },
+    {
+      "path": "src/test/resources/application-test.yml"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/AuthControllerTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/PasswordRuleTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/TokenAuthenticationFilterTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/TokenServiceTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/chat/ChatControllerTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/chat/ChatServiceTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/platform/OpenTelemetryConfigTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/platform/PurgeSchedulerTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/platform/RequestLogFilterTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/platform/StartupChecksTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/platform/WebPagesTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/integration/SkeletonHttp.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/integration/SkeletonFlowIT.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/integration/SkeletonRestartIT.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/integration/SkeletonDatabaseDownIT.java"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/values.yaml"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/templates/ingress.yaml"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/templates/networkpolicy.yaml"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/AnthropicLlmClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/KimiLlmClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmClientFactory.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmConfiguration.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmErrorCode.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmException.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmHttpTransport.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmJson.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmMessage.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmProperties.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmProvider.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmRequest.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/LlmRole.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/OpenAiCompatibleLlmClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/llm/OpenAiLlmClient.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/AnthropicLlmClientTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/KimiLlmClientTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/LlmClientFactoryTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/LlmRequestTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/OpenAiLlmClientTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/llm/StubProvider.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/TestSecrets.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/JdbcUserStoreTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/JdbcTokenRevocationStoreTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/identity/CallerAuthenticationTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/chat/JdbcConversationStoreTest.java"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/templates/secret.yaml"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/templates/configmap.yaml"
+    },
+    {
+      "path": "deploy/helm/travel-assistant/templates/_helpers.tpl"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/AbstractEmbeddingClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingCollections.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingConfiguration.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingErrorCode.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingException.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingHttpTransport.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingInputType.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingProperties.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/EmbeddingProvider.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/OpenAiEmbeddingClient.java"
+    },
+    {
+      "path": "src/main/java/com/travelassistant/embedding/VoyageEmbeddingClient.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/EmbeddingStubProvider.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/EmbeddingClientFactoryTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/EmbeddingCollectionsTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/EmbeddingInputTypeTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/OpenAiEmbeddingClientTest.java"
+    },
+    {
+      "path": "src/test/java/com/travelassistant/embedding/VoyageEmbeddingClientTest.java"
+    }
+  ]
+}
