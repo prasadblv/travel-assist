@@ -1,0 +1,9 @@
+# Keep the image build context to the application sources.
+target/
+aidlc/
+.aidlc/
+.opencode/
+.github/
+deploy/
+.git/
+**/.DS_Store
