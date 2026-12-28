@@ -1,45 +1,46 @@
 # Unit Test Instructions: U4 Knowledge
 
-> Unit: `u4-knowledge` (Bolt B4). **Built by hand, outside the AI-DLC engine.** Run from the workspace root `/Users/prasadblv/travel-agent`. Java 21 is needed: `export JAVA_HOME=$HOME/.m2/jdks/jdk-21.0.11+10/Contents/Home`.
+> Unit: `u4-knowledge` (Bolt B4). Test strategy: Standard (test-after).
 
-## Unit tests (no Docker, no network)
+## Framework and configuration
 
-Runs the 88 knowledge unit tests. Qdrant is replaced by a local JDK HTTP stub, the embedding provider and the catalogue by in-memory fakes.
+- JUnit 5 (Jupiter) via `spring-boot-starter-test`; Mockito for mocking/stubbing (`KnowledgeFakes`, `KnowledgeRig`, `QdrantStub`); Spring MVC `@WebMvcTest`/standalone MockMvc for controller tests (`KnowledgeAdminControllerTest`).
+- Existing Maven Surefire/Failsafe setup in `pom.xml`; test profile configuration in `src/test/resources/application-test.yml` (sets `app.knowledge.startup-check=false` for non-Qdrant tests).
+- Build after test: `./mvnw -B test-compile` (already configured in project).
 
-```sh
-./mvnw -q -B test -Dtest='com.travelassistant.knowledge.*Test'
+## How to run this Unit's tests
+
+Unit-scoped command (runs from workspace root):
+
+```bash
+./mvnw -B test -Dtest='com.travelassistant.knowledge.*Test'
 ```
 
-Expected: all pass. Test classes: `TextChunkerTest`, `DocumentReaderTest`, `DocumentServiceTest`, `KnowledgeRetrievalServiceTest`, `KnowledgeAdminControllerTest`, `QdrantVectorStoreTest`, `KnowledgeStartupCheckTest`, `KnowledgePropertiesTest`, `KnowledgePageTest`.
+Integration boundary test for this unit (requires Docker for PostgreSQL 15 and Qdrant 1.15.1 test containers; `-Dtest=NONE` skips Surefire unit tests so other units' unit tests are not re-run):
 
-## Integration test (needs Docker: PostgreSQL 15 and Qdrant 1.15.1 containers)
-
-Runs `KnowledgeFlowIT` (7 tests). The embedding provider is a local deterministic stub; no paid call is made.
-
-```sh
-./mvnw -q -B verify -Dit.test='com.travelassistant.integration.Knowledge*IT' -Dtest=NONE -DfailIfNoTests=false
+```bash
+./mvnw -B verify -Dit.test='KnowledgeFlowIT' -Dtest=NONE -DfailIfNoTests=false
 ```
 
-Expected: 7 tests pass. The test starts with the startup check on and fails if Qdrant does not start.
+## Full-suite coverage check (Build and Test, once per project)
 
-## Full build (the unit DoD)
+The following is the human-authorized full verification command, run once for the whole assembled project by Build and Test (not a per-unit command):
 
-```sh
+```bash
 ./mvnw -B verify
 ```
 
-Expected: Spotless, Checkstyle (0 violations), 344 unit tests, 28 integration tests, JaCoCo 0.80 gate met. Last run: BUILD SUCCESS.
+## Expected coverage targets
 
-## Chart checks
+- Standard test volume: 5–8 tests per component covering happy paths and failure/edge cases (actual U4 knowledge package suite: 92 unit tests).
+- Project line-coverage floor: 80% JaCoCo line coverage measured on the full assembled test suite by Build and Test (not changed or relaxed by this unit).
 
-```sh
-helm lint deploy/helm/travel-assistant --set app.image.tag=ci --set app.existingSecret=ci-secrets --set ingress.host=ci.example.test --set tls.acmeEmail=ci@example.test --set app.profile=dev --set qdrant.enabled=true
-helm template ci deploy/helm/travel-assistant --set app.image.tag=ci --set app.existingSecret=ci-secrets --set ingress.host=ci.example.test --set tls.acmeEmail=ci@example.test --set app.profile=dev --set qdrant.enabled=true > /dev/null
-helm template ci deploy/helm/travel-assistant --set app.image.tag=ci --set app.existingSecret=ci-secrets --set ingress.host=ci.example.test --set tls.acmeEmail=ci@example.test --set app.profile=dev --set qdrant.enabled=false --set qdrant.externalHost=qdrant.example.test > /dev/null
-```
+## Mocking/stubbing guidance
 
-Repeat with `app.profile=prod`. Expected: lint reports 0 failed; both renders succeed. `qdrant.enabled=false` without `qdrant.externalHost` must fail with the required message.
+- External embedding calls are stubbed (`KnowledgeEmbeddingStub` for integration tests; fake `EmbeddingClient` in unit tests). No live OpenAI or Voyage calls are required.
+- Qdrant interactions use `QdrantStub` / fake `KnowledgeVectorStore` in unit tests; `KnowledgeFlowIT` runs against a real Qdrant container.
 
-## Manual check (screen)
+## Test data management
 
-Sign in as the administrator, open `/chat`, use the Knowledge base button: load a `.txt`, run a test query, replace it, delete it. The Traveller account must not see the button.
+- Test files use in-memory byte arrays / strings and temporary test fixtures inside `KnowledgeRig`; no external files or secrets required.
+- Database state for integration tests is created per test context via Flyway migrations and cleaned between tests.

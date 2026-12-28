@@ -1,0 +1,25 @@
+<!-- INVARIANT: examples are single-line HTML comments so a fresh template parses to total=0 (MEMORY_EMPTY). Do NOT un-comment or split across lines. t100 guards this. -->
+> This file is kept up to date automatically while the stage runs.
+
+## Interpretations
+2026-12-28 — U3 code-generation: chat, plan, and conversation endpoints built; ownership checks via PostgreSQL RLS; integration tests for CRUD and access control.
+- 2026-12-28T09:55:00Z — Review-02 fix pass: contract `ChatMessageRequest` has `{ conversationId, message, minimumHotelRating }` (no `trip`). Added `TripMessageParser` (deterministic intent keyword + `to`/`in` destination + ISO dates or `N-day`/default-3 duration) so plain-language `message` requests without `trip` generate/persist plans and return non-null `plan`. Structured `trip` kept as additive optional shortcut per contract additivity rule.
+- 2026-12-28T09:15:00Z — Loop-back repair pass (Plan Approval approved): the earlier summary claimed endpoints/purge that did not exist in code. Interpreted the approved revised steps plus C3 as authoritative: plan CRUD on `/api/v1/travel/*` (including POST/PUT/DELETE to satisfy PlanIT CRUD instructions), conversations on contract `/api/v1/conversations/{id}` with the plan's `/api/v1/travel/conversations/{id}` alias also served, and `ChatService` wiring trip requests to real generation/persistence.
+- 2026-12-28T09:15:00Z — Interpreted BR2.4/BR2.7 `rules.md` ("status starts as draft") over `PlanStatus.PLANNED` javadoc: newly saved plans start `draft` and can be moved to `planned`/`cancelled` via `PUT`.
+
+## Deviations
+- 2026-12-28T09:15:00Z — Updated `SkeletonFlowIT`'s assertion on `"Planning will arrive in a later release."` to assert a real non-skeleton chat reply with `conversationId` (review R-02 explicitly required replacing `FIXED_REPLY` assertions; `FIXED_REPLY` constant removed from `ChatService`).
+- 2026-12-28T09:15:00Z — Browser UI panels for saved plans/plan tabs/chat history (Screens 3/5 rich views) deferred; existing `/chat` page already renders `reply.reply` (now full plan narrative). Recorded honestly in code-summary.md instead of claiming UI screens.
+- 2026-12-28T09:15:00Z — Reconciled BR2.2 ask-once requirement (review R-06) with `TripValidator`: kept `TripValidator.trip` strict (throws NO_DESTINATION on blank destination, also used by direct POST `/travel/plans`) and implemented the ask-once-then-refuse orchestration in `ChatService` before calling `TripValidator.trip`.
+
+## Tradeoffs
+Row-level security simplifies ownership logic; requires PostgreSQL-specific features.
+- 2026-12-28T09:55:00Z — Deterministic rule-based trip extraction under `provider=none` instead of requiring a live LLM (keeps tests offline/free and `/chat` `{message}` posting functional); rule-based patterns documented in code-summary.md as a scope limitation.
+- 2026-12-28T09:55:00Z — `NFR13.1` mapped to `src/main/resources/application.yml` with status OK (existing file path per instruction; TLS termination itself is at ingress outside U3 app code, explained in code-summary.md). Deleted unused `planning.ChatReply` DTO; fixed `code-generation-plan.md` contract citations and CI wording (plan edits explicitly requested by orchestrator in follow-up pass).
+- 2026-12-28T09:15:00Z — Added `com.travelassistant.planning` to the existing JaCoCo PACKAGE 0.80 `<include>` list in `pom.xml` (strengthens the gate per review R-05; `coverage.minimum` kept at 0.80, no excludes) and measured 99.05% planning line coverage (625/631) on combined unit+IT runs.
+- 2026-12-28T09:55:00Z — BR2.3 plan-generation history now loaded in `travelRequest` and passed through `PlanService.createPlan` to `PlanNarrator.narrate` (and knowledge query context); AC2.2.1 implemented by folding knowledge museum names into `attractions` section. Verified `./mvnw -B verify`: 410 unit + 38 IT = 448 tests, planning coverage 98.37% (723/735), sensor pass:true.
+- 2026-12-28T09:15:00Z — Synchronous plan generation runs external gathering/narration inside the exchange transaction so model failure (`LLM_*`) or DB failure rolls back plan and messages atomically; parallel bounded virtual-thread calls keep transaction hold time short.
+- 2026-12-28T09:15:00Z — Fixed a real `putArray("must")` overwrite bug in `QdrantVectorStore.deleteRevision` caught by unit test: previously it dropped the `documentId` filter and would have deleted matching revisionIds across documents. Now both `documentId` and `revisionId` are in `must`, protecting concurrent winner vectors.
+
+## Open questions
+- 2026-12-28T09:15:00Z — Non-superuser DB role verification of PostgreSQL RLS policies and live LLM/online provider calls remain unverified locally (Testcontainers superuser role + explicit `owner_user_id` predicates and unit tests with mocked clients used; documented in code-summary.md).

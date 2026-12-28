@@ -134,6 +134,13 @@ final class KnowledgeFakes {
               point.documentId().equals(documentId) && !point.revisionId().equals(keptRevisionId));
     }
 
+    @Override
+    public void deleteRevision(String collection, String documentId, String revisionId) {
+      check(false);
+      points.removeIf(
+          point -> point.documentId().equals(documentId) && point.revisionId().equals(revisionId));
+    }
+
     int pointsOf(String documentId) {
       return (int) points.stream().filter(p -> p.documentId().equals(documentId)).count();
     }
@@ -152,6 +159,7 @@ final class KnowledgeFakes {
 
     final Map<UUID, KnowledgeDocument> rows = new LinkedHashMap<>();
     boolean failInsert;
+    Runnable beforeLock;
 
     @Override
     public void insert(KnowledgeDocument document) {
@@ -163,6 +171,11 @@ final class KnowledgeFakes {
 
     @Override
     public Optional<KnowledgeDocument> lockById(UUID documentId) {
+      if (beforeLock != null) {
+        Runnable action = beforeLock;
+        beforeLock = null;
+        action.run();
+      }
       return Optional.ofNullable(rows.get(documentId));
     }
 

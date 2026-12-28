@@ -22,7 +22,29 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   http2:
+    # HTTP/2 is negotiated on HTTPS connections; plain HTTP (the default below) runs HTTP/1.1 on Tomcat.
     enabled: true
+  ssl:
+    # HTTP/HTTPS toggle switch (CR5): HTTP is enabled by default (enabled: false).
+    # Set SERVER_SSL_ENABLED=true (or --server.ssl.enabled=true) to switch the application
+    # connector to HTTPS using the certificate in the key store configured below.
+    # In Kubernetes, TLS for the public host is terminated at the ingress (values.yaml tls.*);
+    # this toggle independently controls HTTPS between the ingress and the application pod.
+    enabled: ${SERVER_SSL_ENABLED:false}
+    # Key store holding the server's TLS certificate and private key (PKCS12 or JKS).
+    # Set SERVER_SSL_KEY_STORE to a classpath: or file: URL (for example file:/etc/ssl/app/keystore.p12).
+    key-store-type: ${SERVER_SSL_KEY_STORE_TYPE:PKCS12}
+    key-store: ${SERVER_SSL_KEY_STORE:}
+    key-store-password: ${SERVER_SSL_KEY_STORE_PASSWORD:}
+    # Alias of the key/certificate entry inside the key store (optional when the store has one key).
+    key-alias: ${SERVER_SSL_KEY_ALIAS:}
+    # Client certificate authentication: none (default), want, or need (mutual TLS).
+    # Optional mutual-TLS trust store (only set when client-auth is want or need; Spring Boot builds
+    # a trust store whenever trust-store-type is present, so these stay commented by default):
+    # trust-store-type: ${SERVER_SSL_TRUST_STORE_TYPE:PKCS12}
+    # trust-store: ${SERVER_SSL_TRUST_STORE:}
+    # trust-store-password: ${SERVER_SSL_TRUST_STORE_PASSWORD:}
+    client-auth: ${SERVER_SSL_CLIENT_AUTH:none}
 
 # Health probes and metrics live on a separate management port that the ingress
 # does not route (R1.5, NFR13). The NetworkPolicy restricts it to probe and monitoring traffic.

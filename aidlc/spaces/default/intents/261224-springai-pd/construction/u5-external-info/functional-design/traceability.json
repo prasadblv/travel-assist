@@ -1,0 +1,95 @@
+{
+  "unit": "u5-external-info",
+  "stage": "functional-design",
+  "methodology": "test-after",
+  "stories": [
+    "US5.1",
+    "US5.2",
+    "US5.3",
+    "US5.4"
+  ],
+  "rules": [
+    "BR5.1",
+    "BR5.2",
+    "BR5.3",
+    "BR5.4",
+    "BR5.5",
+    "BR5.6",
+    "BR5.7"
+  ],
+  "contracts": {
+    "C8": [
+      "Step: OnlineInfo.weatherFor (OpenWeatherMap)",
+      "Step: OnlineInfo.hotelsFor (Booking.com)",
+      "Step: OnlineInfo.attractionsNear (Google Places)"
+    ]
+  },
+  "acceptance_criteria": {
+    "AC5.1.1": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Weather for plan dates from OpenWeatherMap; current plus forecast per date (BR5.1, Workflow: Weather)."
+    },
+    "AC5.2.1": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Hotels in city at or above minimum rating from Booking.com (BR5.2)."
+    },
+    "AC5.2.2": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "No hotels at or above the rating → HotelSection with unavailable=true, reason \"none found at this rating\" (BR5.2)."
+    },
+    "AC5.3.1": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Attractions near destination from Google Places (BR5.3, Workflow: Attractions)."
+    },
+    "AC5.4.1": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Weather source fails → weather section unavailable; hotel and attraction sections still filled (BR5.4, BR5.5)."
+    },
+    "AC5.4.2": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Hotel source fails → hotel section unavailable; weather and attractions still filled (BR5.4, BR5.5)."
+    },
+    "AC5.4.3": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "Attraction source fails → attraction section unavailable; weather and hotels still filled (BR5.4, BR5.5)."
+    },
+    "AC5.4.4": {
+      "coverage": ["full"],
+      "implemented_by": "U5 (u5-external-info)",
+      "details": "All three sources fail → all sections marked unavailable; trip dates and destination still filled (BR5.4)."
+    }
+  },
+  "upstream_ids": [
+    "AC5.1.1",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.3.1",
+    "AC5.4.1",
+    "AC5.4.2",
+    "AC5.4.3",
+    "AC5.4.4",
+    "BR5.1",
+    "BR5.2",
+    "BR5.3",
+    "BR5.4",
+    "BR5.5",
+    "BR5.6",
+    "BR5.7",
+    "C8",
+    "US5.1",
+    "US5.2",
+    "US5.3",
+    "US5.4",
+    "FR5.1",
+    "FR5.2",
+    "FR5.3",
+    "FR5.4"
+  ]
+}

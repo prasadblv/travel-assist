@@ -160,6 +160,16 @@ public class QdrantVectorStore implements KnowledgeVectorStore {
     requireSuccess(deletePoints(collection, body), "delete old revision");
   }
 
+  @Override
+  public void deleteRevision(String collection, String documentId, String revisionId) {
+    ObjectNode body = mapper.createObjectNode();
+    ObjectNode filter = body.putObject("filter");
+    ArrayNode must = filter.putArray("must");
+    must.add(match(FIELD_DOCUMENT, documentId));
+    must.add(match(FIELD_REVISION, revisionId));
+    requireSuccess(deletePoints(collection, body), "delete staged revision");
+  }
+
   private HttpResponse<String> deletePoints(String collection, ObjectNode body) {
     return send(
         "POST", "/collections/" + collection + "/points/delete?wait=true", json(body), "delete");

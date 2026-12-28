@@ -1,0 +1,15 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-external-info",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/com/travelassistant/externalinfo/WeatherAdapter.java" },
+    { "path": "src/main/java/com/travelassistant/externalinfo/HotelAdapter.java" },
+    { "path": "src/main/java/com/travelassistant/externalinfo/AttractionAdapter.java" },
+    { "path": "src/main/java/com/travelassistant/externalinfo/OnlineInfo.java" },
+    { "path": "src/test/java/com/travelassistant/externalinfo/WeatherAdapterTest.java" },
+    { "path": "src/test/java/com/travelassistant/externalinfo/HotelAdapterTest.java" },
+    { "path": "src/test/java/com/travelassistant/externalinfo/AttractionAdapterTest.java" },
+    { "path": "src/test/java/com/travelassistant/externalinfo/OnlineInfoTest.java" }
+  ]
+}

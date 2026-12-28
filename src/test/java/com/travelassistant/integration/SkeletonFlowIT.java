@@ -63,7 +63,7 @@ class SkeletonFlowIT {
     SkeletonHttp.Result served =
         client.post("/api/v1/chat/messages", token, "{\"message\":\"Hello\"}");
     assertThat(served.status()).isEqualTo(200);
-    assertThat(served.body()).contains("Planning will arrive in a later release.");
+    assertThat(served.body()).contains("\"conversationId\":\"").contains("trip").contains("plan");
 
     SkeletonHttp.Result loggedOut = client.post("/api/v1/logout", token, null);
     assertThat(loggedOut.status()).isEqualTo(204);

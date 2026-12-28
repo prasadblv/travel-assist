@@ -68,6 +68,17 @@ public interface KnowledgeVectorStore {
   void deleteOtherRevisions(String collection, String documentId, String keptRevisionId);
 
   /**
+   * Removes only the chunks of one specific revision (compensation for a failed replace, which must
+   * never delete another revision's live vectors).
+   *
+   * @param collection the collection name
+   * @param documentId the document id
+   * @param revisionId the staged revision to remove
+   * @throws VectorStoreException when the delete fails
+   */
+  void deleteRevision(String collection, String documentId, String revisionId);
+
+  /**
    * One chunk to write.
    *
    * @param documentId the document it belongs to

@@ -1,0 +1,43 @@
+{
+  "unit": "u2-identity",
+  "stage": "nfr-requirements",
+  "methodology": "test-after",
+  "upstream_ids": [
+    "NFR12",
+    "NFR13",
+    "NFR14",
+    "NFR15",
+    "BR1.1",
+    "BR1.11",
+    "BR1.13",
+    "BR1.14",
+    "BR1.21",
+    "BR1.23",
+    "BR1.26",
+    "BR1.28",
+    "BR1.30",
+    "C5",
+    "C6",
+    "S1.11",
+    "S1.12",
+    "A-5",
+    "A-7",
+    "O1.2",
+    "O1.3",
+    "Q1"
+  ],
+  "coverage": [
+    { "id": "NFR2.14", "status": "OK", "target": "security-requirements.md" },
+    { "id": "NFR2.15", "status": "OK", "target": "security-requirements.md" },
+    { "id": "NFR2.16", "status": "OK", "target": "security-requirements.md" },
+    { "id": "NFR2.17", "status": "OK", "target": "security-requirements.md" },
+    { "id": "NFR2.18", "status": "OK", "target": "security-requirements.md" },
+    { "id": "NFR4.6", "status": "OK", "target": "reliability-requirements.md" },
+    { "id": "NFR4.7", "status": "OK", "target": "reliability-requirements.md" },
+    { "id": "NFR12", "status": "OK", "target": "observability-requirements.md" },
+    { "id": "NFR13", "status": "OK", "target": "tech-stack-decisions.md" },
+    { "id": "NFR14", "status": "OK", "target": "observability-requirements.md" },
+    { "id": "NFR15", "status": "OK", "target": "security-requirements.md" },
+    { "id": "P2.1", "status": "OK", "target": "performance-requirements.md" }
+  ]
+}

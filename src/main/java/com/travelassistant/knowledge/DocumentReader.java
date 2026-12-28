@@ -40,10 +40,13 @@ public final class DocumentReader {
       throw refuse("The file is larger than " + maxBytes + " bytes.");
     }
     String text = decodeUtf8(bytesOf(file));
+    if (text.startsWith("\uFEFF")) {
+      text = text.substring(1);
+    }
     if (text.isBlank()) {
       throw refuse("The file has no text in it.");
     }
-    return text.startsWith("\uFEFF") ? text.substring(1) : text;
+    return text;
   }
 
   /**

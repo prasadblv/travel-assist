@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-planning",
+  "upstream_ids": [
+    "NFR1.1", "NFR7.1", "NFR8.1", "NFR9.1", "NFR10.1",
+    "NFR15.1", "NFR15.2", "NFR15.3", "NFR13.1", "NFR3.1"
+  ],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "performance-design.md: bounded timeouts on LLM (60s safety ceiling), knowledge (5s) and online (3s) calls with fallback" },
+    { "id": "NFR7.1", "status": "OK", "target": "performance-design.md: indexed plan lookups for /travel endpoints" },
+    { "id": "NFR8.1", "status": "OK", "target": "scalability-design.md: stateless planning service bounded by provider capacity and DB pool" },
+    { "id": "NFR9.1", "status": "OK", "target": "scalability-design.md: stateless horizontal scaling bounded by downstream quotas" },
+    { "id": "NFR10.1", "status": "OK", "target": "reliability-design.md: graceful degradation on tool/knowledge failure (BR2.8, FR5.4)" },
+    { "id": "NFR15.1", "status": "OK", "target": "security-design.md: token filter and ownership checks" },
+    { "id": "NFR15.2", "status": "OK", "target": "security-design.md: owner-only plan access (BR2.5)" },
+    { "id": "NFR15.3", "status": "OK", "target": "security-design.md: owner-scoped queries and env-based secrets" },
+    { "id": "NFR13.1", "status": "OK", "target": "security-design.md: HTTPS/TLS at ingress (inherited from U1/platform)" },
+    { "id": "NFR3.1", "status": "OK", "target": "reliability-design.md: LLM_TIMEOUT / LLM_UNAVAILABLE / LLM_REJECTED stable failure codes" }
+  ]
+}

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** HTTP endpoint for chat exchanges. */
+/** HTTP endpoint for chat exchanges (contract C1/C3, POST /api/v1/chat/messages). */
 @RestController
 @RequestMapping("/api/v1/chat")
 public class ChatController {
@@ -24,6 +24,6 @@ public class ChatController {
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
   public ChatReply send(@RequestBody ChatMessageRequest request) {
-    return chat.exchange(CurrentCaller.require(), request.conversationId(), request.message());
+    return chat.exchange(CurrentCaller.require(), request);
   }
 }

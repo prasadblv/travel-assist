@@ -1,6 +1,6 @@
 # Entities: U2 Identity
 
-> Unit: `u2-identity`. Built by hand, outside the AI-DLC engine, on 2026-12-25. Source of truth for what U2 reads or writes. Ownership follows U1's `entities.md` (the `app_user` table moved to U1 at Functional Design, so sign-in can read it).
+> Unit: `u2-identity`. Built from `unit-of-work.md` (U2 scope), `requirements.md` (FR1, US1.1, US1.4), and `components.md` (Identity component ownership). Source of truth for what U2 reads or writes. Ownership follows U1's `entities.md` (the `app_user` table moved to U1 at Functional Design, so sign-in can read it).
 
 ```yaml
 entities:

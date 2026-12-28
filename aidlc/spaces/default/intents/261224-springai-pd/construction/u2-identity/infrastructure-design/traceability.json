@@ -1,0 +1,29 @@
+{
+  "unit": "u2-identity",
+  "stage": "infrastructure-design",
+  "methodology": "test-after",
+  "upstream_ids": [
+    "NFR2.14",
+    "NFR2.16",
+    "NFR2.18",
+    "NFR4.6",
+    "NFR4.7",
+    "NFR13",
+    "NFR15",
+    "BR1.31",
+    "BR6.1",
+    "C8"
+  ],
+  "coverage": [
+    { "id": "NFR2.14", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR2.16", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR2.18", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR4.6", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR4.7", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR13", "status": "OK", "target": "helm-chart.md" },
+    { "id": "NFR15", "status": "OK", "target": "helm-chart.md" },
+    { "id": "BR1.31", "status": "OK", "target": "helm-chart.md" },
+    { "id": "BR6.1", "status": "OK", "target": "helm-chart.md" },
+    { "id": "C8", "status": "OK", "target": "cicd-pipeline.md" }
+  ]
+}

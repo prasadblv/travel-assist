@@ -27,11 +27,21 @@ Deployment is "shared" for all units: they are modules of one Spring Boot applic
 - Scope: enough to run the whole way through (login, chat, reply). Verified by the intent's Construction Verification Command, then the human's skeleton checkpoint.
 
 ### U2 `u2-identity`
-- Admin creates accounts; unique username and email (US1.1, AC1.1.1 to AC1.1.4), written through U1's user store
+- Admin creates accounts; unique username and email (US1.1, AC1.1.1 to AC1.1.4), written through U1's user store → **U2 depends on U1** (U1 owns `app_user`; U2 writes accounts through it)
 - Password change for a traveller (US1.4, AC1.4.2, AC1.4.3)
 - Sign-out is in U1 (`/logout`, AC1.2.4), not U2, because token revocation belongs with token validation (contract C5)
-- The `app_user` table is owned by U1, because sign-in reads it (moved from U2 in Functional Design)
+- The `app_user` table is owned by U1, because sign-in reads it (moved from U2 in Functional Design). **U1 does NOT depend on U2 for any sign-in path.** U1 reads `app_user` directly as its own table; U2 writes to it through U1's user store. The dependency direction is U2 → U1 only.
 - Account screen (Screen 6)
+
+## Dependency direction (declared)
+
+- **U1 `u1-walking-skeleton`**: owns `app_user`, `token_revocation`, `conversation` (skeleton). Reads `app_user` at sign-in. Depends on nothing.
+- **U2 `u2-identity`**: writes accounts through U1's user store (C5). Depends on U1 only.
+- **U3 `u3-planning`**: depends on U1 (C5 token validation), U4 (C7 knowledge retrieval), U5 (C8 online info).
+- **U4 `u4-knowledge`**: depends on U2 (C6 administrator role check).
+- **U5 `u5-external-info`**: depended on by U3 (C8). Depends on nothing internal.
+
+The graph stays acyclic: U1 → nothing; U2 → U1; U3 → U1, U4, U5; U4 → U2; U5 → nothing.
 
 ### U3 `u3-planning`
 - Plan generation from a request, including destination check and minimum hotel rating (US2.1, AC2.1.2, AC5.2.1)

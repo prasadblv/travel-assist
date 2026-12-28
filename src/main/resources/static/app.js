@@ -1,4 +1,4 @@
-// Walking-skeleton page logic, with the Account view of U2. The token lives only in this variable
+// Chat and travel-plan page logic, with the Account and Knowledge views. The token lives only in this variable
 // (page memory, Q2 A): a reload clears it, sign-out clears it, and a token refusal clears it.
 // Messages and account details are rendered with textContent, never as HTML. The page has no
 // inline scripts (Content Security Policy). The Account view is a view of this page: the address

@@ -31,7 +31,7 @@ All endpoints need a token (401 without one) and the Administrator role (403 `RO
 |---|---|---|---|
 | `POST /api/v1/kb/load` (multipart: `file`, `title`, optional `author`, `sourceType`) | Load a document | 201 DocumentSummary | 400 VALIDATION_FAILED (field `file`, `title`, `author`, `sourceType`); 403; 503 EMBEDDING_UNAVAILABLE or VECTOR_STORE_UNAVAILABLE (nothing saved) |
 | `GET /api/v1/kb/documents?limit=&cursor=` | List documents, newest first | 200 DocumentPage | 400 VALIDATION_FAILED (`limit`); 400 INVALID_CURSOR; 403 |
-| `PUT /api/v1/kb/documents/{documentId}` (multipart) | Replace content and metadata; id kept | 200 DocumentSummary | 400; 403; 404 NOT_FOUND; 503 (nothing changed) |
+| `PUT /api/v1/kb/documents/{documentId}` (multipart) | Replace content and metadata; id kept | 200 DocumentSummary | 400; 403; 404 NOT_FOUND; 409 CONCURRENT_UPDATE; 503 (nothing changed) |
 | `DELETE /api/v1/kb/documents/{documentId}` | Delete the document and its vectors | 204 | 403; 404 NOT_FOUND; 503 (nothing removed) |
 | `POST /api/v1/kb/retrieve` (JSON `query`, optional `topK`) | Administrator test query | 200 KnowledgeSearchResponse | 400 VALIDATION_FAILED (`query`); 400 TOP_K_OUT_OF_RANGE (`topK`); 403; 503 |
 
@@ -51,15 +51,15 @@ Internal (no endpoint): `KnowledgeRetrieval.retrieveForPlan(query, destination)`
 
 ### Replace (US4.3, AC4.3.1)
 1. Administrator check, then metadata and file checks (same as load).
-2. Lock the document row. An unknown id gives 404 before any embedding call (BR4.12).
-3. Embed the new chunks as `DOCUMENT`, write them under a new `revisionId`, then update the row in the same transaction (BR4.10).
+2. Read the current revision non-locking. An unknown id gives 404 before any embedding call (BR4.12).
+3. Embed the new chunks as `DOCUMENT` and write them under a new `revisionId` outside any database transaction, then in a short transaction lock the row, verify the expected revision (else 409 `CONCURRENT_UPDATE`), and update the row (BR4.10).
 4. After the commit, remove the vectors of the previous revision. A failure here is logged; the old vectors stay invisible because retrieval only returns the current revision (BR4.11).
 5. The document id does not change.
 
 ### Delete (US4.3, AC4.3.2)
 1. Administrator check; lock the row; unknown id gives 404.
 2. Remove the document's vectors from Qdrant first, so it stops appearing in retrieval (BR4.12).
-3. Delete the row in the same transaction. If the vector removal fails, nothing is removed and 503 is returned.
+3. Delete the row in the same transaction. If the vector removal fails, nothing is removed and 503 is returned. If a database failure occurs after vectors were already removed, the transaction rolls back leaving the row without vectors (retrieval returns no hits for it); re-running delete completes removal.
 
 ### List (BR4.14)
 - Newest first by `loadedAt`, then by id. Page size default 20, range 1 to 100.

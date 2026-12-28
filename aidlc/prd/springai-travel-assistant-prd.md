@@ -91,7 +91,7 @@ The spec used `travel_agent` as both a user role and a database role. This PRD k
 | NFR-10 | Error rate under load | < 0.5% | k6 |
 | NFR-11 | RAG request memory | < 50 MB per request | JVM heap profile under k6 |
 | NFR-12 | Trace coverage | 100% of requests | OTel trace count vs request count |
-| NFR-13 | Transport | HTTPS only, TLS 1.2+, HTTP/2 enabled | ingress config test |
+| NFR-13 | Transport | Ingress HTTPS with TLS 1.2+, HTTP/2 enabled when `tls.enabled=true`; application connector supports HTTP (default) or HTTPS via `server.ssl.enabled` toggle (change request 5) | `TlsToggleConfigurationTest`, `helm template`, ingress config test |
 
 Corrections to the spec:
 - The spec sets throughput at 10K req/s while concurrency is 1,000+. A single-replica deployment cannot meet 10K req/s with an LLM call per request. This PRD makes 1,000 req/s the committed target and 10K a stretch goal.
@@ -104,7 +104,7 @@ Corrections to the spec:
 - **Vector store:** Qdrant 1.15.x, collection `knowledge_custom`, 1,536 dimensions with OpenAI `text-embedding-3-small`, or 1,024 with Voyage `voyage-4` (change request 2; the collection name carries provider, model and dimension), HNSW index, upsert batch size 1,000.
 - **Observability:** OpenTelemetry Java agent, OTLP export to a collector; Jaeger reads traces from the collector.
 - **Model providers:** one chat model chosen by `app.llm.provider` (Claude, OpenAI, or Kimi through the Chat Completions format). The embedding provider is chosen by `app.embedding.provider` (OpenAI `text-embedding-3-small` by default, or Voyage AI `voyage-4`). The collection name carries provider, model and dimension (change request 2).
-- **Transport:** TLS terminated at the Kubernetes ingress controller using a certificate from cert-manager (Let's Encrypt). Traffic inside the cluster uses ClusterIP services.
+- **Transport:** TLS is terminated at the Kubernetes ingress controller using a certificate from cert-manager (Let's Encrypt) when `tls.enabled` is true. The application connector supports HTTP (default) or HTTPS through `server.ssl.enabled` (`SERVER_SSL_ENABLED`, default `false`, change request 5). Certificate and key-store settings live under `server.ssl` in `application.yml` (`key-store`, `key-store-password` from `SERVER_SSL_KEY_STORE_PASSWORD`, `key-store-type`, `key-alias`, `client-auth`); the keystore password is carried by a Secret, never a ConfigMap. Traffic inside the cluster uses ClusterIP services.
 
 Corrections to the spec:
 - The spec gave Qdrant 384 dimensions. `text-embedding-3-small` produces 1,536 by default, so the collection is set to 1,536. If a local fallback model is used, its dimension must match the collection.
@@ -125,7 +125,7 @@ Corrections to the spec:
 
 ## 8. Security
 
-- HTTPS only; HTTP is redirected at the ingress.
+- Public ingress traffic uses HTTPS when `tls.enabled` is true (change request 5 refines the earlier HTTPS-only rule: the application connector itself defaults to HTTP via `server.ssl.enabled=false` and can be switched to HTTPS by setting `SERVER_SSL_ENABLED=true` with the `server.ssl.*` certificate configuration in `application.yml`).
 - JWT signing secret comes from a Kubernetes Secret, never from source or values files.
 - Public routes without a token: the sign-in and chat pages, their static assets, and `POST /api/v1/login`. Management probes are unauthenticated only on the management port (change request 1).
 - Model provider keys come from environment variables only; logs carry provider, model, outcome and duration, never the key, prompt or reply.

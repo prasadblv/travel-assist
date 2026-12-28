@@ -20,7 +20,8 @@
 
 ## Networking (NFR13, Q5 A)
 - The public host is served over HTTPS through the ingress: TLS 1.2 or later (set by the ingress annotation `ssl-protocols`), HTTP/2 on by default in ingress-nginx.
-- The application listens on HTTP inside the cluster on its application port.
+- The application listens on HTTP inside the cluster on its application port by default (CR5: `server.ssl.enabled` = `${SERVER_SSL_ENABLED:false}`, Helm `app.ssl.enabled: false`). HTTP and HTTPS are switchable through this toggle; HTTP is enabled by default.
+- Application HTTPS (CR5): setting `SERVER_SSL_ENABLED=true` (or `app.ssl.enabled=true` in Helm) switches Tomcat to HTTPS using `server.ssl.key-store` (`SERVER_SSL_KEY_STORE`), `key-store-type` (`SERVER_SSL_KEY_STORE_TYPE`, PKCS12 default), `key-store-password` (`SERVER_SSL_KEY_STORE_PASSWORD`), and `key-alias` (`SERVER_SSL_KEY_ALIAS`) in `application.yml`. `server.http2.enabled` stays `true` and applies to HTTPS connections (plain HTTP uses HTTP/1.1). When `app.ssl.enabled` is true, Helm requires `app.ssl.keyStore`, writes `SERVER_SSL_KEY_STORE_PASSWORD` into the chart Secret from `secrets.sslKeyStorePassword` (or expects it in `app.existingSecret`), and adds `nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"` to the Ingress.
 - The management port (health probes) is not in the Service and not in the ingress.
 - A NetworkPolicy (`networkPolicy.enabled`, default on) lets the application port in only from the ingress controller's namespace, and the management port in only from the monitoring namespace.
 - Kubelet probes come from the node. Whether the cluster network admits node traffic through this policy depends on the network plugin, so the probe path is CNI-dependent and is not verified by the chart (change request 1, R-08). `networkPolicy.probeCidr` (empty by default) adds an `ipBlock` for the node CIDR when set. Staging must confirm that the probes pass; if they do not, set `probeCidr` to the node CIDR.

@@ -1,7 +1,7 @@
 # Business Rules: U4 Knowledge
 
 > Unit: `u4-knowledge` (Bolt B4). **Built by hand, outside the AI-DLC engine**, on 2026-12-25. The engine did not route this unit; no engine state was changed.
-> The fenced `yaml` block is the source of truth for the U4 rules. Rule IDs are `BR4.x` (the IDs used in the code comments). The plan's suggestion to continue from BR1.33 was not followed: the code and tests already use `BR4.x`, so the prefix follows the unit (recorded as a decision in `code-generation/code-summary.md`). U1 and U2 rules still apply where they touch the knowledge endpoints: BR1.4 (token checks), BR1.31 (view at `/chat`).
+> The fenced `yaml` block is the source of truth for the U4 rules. Rule IDs are `BR4.x` (the IDs used in the code comments). The plan's suggestion to continue the BR1 sequence was not followed: the code and tests already use `BR4.x`, so the prefix follows the unit (recorded as a decision in `code-generation/code-summary.md`). U1 and U2 rules still apply where they touch the knowledge endpoints: BR1.4 (token checks), BR1.31 (view at `/chat`).
 
 ```yaml
 rules:
@@ -26,7 +26,7 @@ rules:
     category: validation
     applies_to: load and replace
     trigger: a file is read
-    logic: IF the size is over 1,048,576 bytes THEN 400 VALIDATION_FAILED (field file, "larger than the upload limit"). IF the bytes are not valid UTF-8 THEN 400 VALIDATION_FAILED (field file). IF the text is empty or only whitespace THEN 400 VALIDATION_FAILED (field file). A byte-order mark at the start is removed. The servlet limit is 2 MB, so the service, not the container, gives this refusal.
+    logic: IF the size is over 1,048,576 bytes THEN 400 VALIDATION_FAILED (field file, "larger than the upload limit"). IF the bytes are not valid UTF-8 THEN 400 VALIDATION_FAILED (field file). A leading byte-order mark is removed first, and IF the remaining text is empty or only whitespace THEN 400 VALIDATION_FAILED (field file). The servlet limit is 2 MB, so the service, not the container, gives this refusal.
     violation: 400 VALIDATION_FAILED; field file
     source: US4.1, decision D-U4-2 (size)
   - id: BR4.4
@@ -64,7 +64,7 @@ rules:
   - id: BR4.8
     statement: Vectors are written before the catalogue row. A failed write removes what was written, so the catalogue never points at missing vectors and the vectors never outlive a refused load.
     category: consistency
-    applies_to: DocumentService.load, replace, delete
+    applies_to: DocumentService.load, replace
     trigger: the vector write or the row write fails
     logic: load: vector write failure gives 503 VECTOR_STORE_UNAVAILABLE and removes nothing else (none written); row insert failure removes the document's vectors (best effort) and re-raises. Cleanup failures are logged, not raised.
     violation: 503 VECTOR_STORE_UNAVAILABLE when the write fails
@@ -82,8 +82,8 @@ rules:
     category: consistency
     applies_to: DocumentService.replace
     trigger: an administrator replaces a document
-    logic: lock the row (unknown id gives 404 first, BR4.12); embed the new chunks as DOCUMENT; write the new vectors under the new revisionId; update the row to the new revisionId in the same transaction; commit; then remove the vectors whose revision is not the new one. A failure before commit removes the new vectors and keeps the previous revision as it was.
-    violation: 404 NOT_FOUND (unknown id); 503 VECTOR_STORE_UNAVAILABLE (previous revision kept)
+    logic: read the current revision non-locking (unknown id gives 404 first, BR4.12); embed the new chunks as DOCUMENT and stage the new vectors under a new revisionId outside any database transaction; then in a short transaction lock the row, verify the revision is still expected, and update the row (409 CONCURRENT_UPDATE if changed); commit; then remove the vectors whose revision is not the new one. A failure before commit removes the staged new vectors and keeps the previous revision as it was.
+    violation: 404 NOT_FOUND (unknown id); 409 CONCURRENT_UPDATE (concurrent edit); 503 VECTOR_STORE_UNAVAILABLE (previous revision kept)
     source: AC4.3.1, FR3.4
   - id: BR4.11
     statement: Retrieval returns only chunks whose revision is the document's current revision. Stale vectors and vectors of deleted documents never reach a reader.
@@ -98,8 +98,8 @@ rules:
     category: validation
     applies_to: replace, delete
     trigger: a document id in the path is not a known document
-    logic: parse the id (an id that is not a UUID is treated as unknown); lock the row; IF no row THEN 404 NOT_FOUND. delete: remove the document's vectors first; IF that fails THEN 503 and the row stays.
-    violation: 404 NOT_FOUND; 503 VECTOR_STORE_UNAVAILABLE (nothing removed)
+    logic: parse the id (an id that is not a UUID is treated as unknown). replace: read the current revision non-locking; IF no row THEN 404 NOT_FOUND before embedding; row lock is taken only for the short final update. delete: lock the row, IF no row THEN 404 NOT_FOUND; remove the document's vectors first; IF vector removal fails THEN 503 and the row stays. If a later DB row delete/commit fails after vectors were removed, the row remains without vectors (retrieval returns no hits for it) and a retry of delete finishes removal.
+    violation: 404 NOT_FOUND; 503 VECTOR_STORE_UNAVAILABLE when vector removal fails
     source: AC4.3.2, contract error table (NOT_FOUND)
   - id: BR4.13
     statement: The administrator test takes a query of 1 to 1,000 characters and a top k of 1 to 20; the default top k is 5.

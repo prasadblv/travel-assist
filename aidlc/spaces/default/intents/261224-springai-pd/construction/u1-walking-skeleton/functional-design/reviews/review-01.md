@@ -20,12 +20,19 @@ None.
 | R-07 | Minor | functional-design-questions.md (Q1 to Q5 `[Answer]:` lines) | Every `[Answer]:` tag is blank, while rules.md and functional-spec.md cite "Q1 A" to "Q5 A" as the basis for the design. The answers cannot be checked against the record. | Record the chosen letter after each `[Answer]:` tag so each rule's citation resolves. |
 | R-08 | Minor | rules.md > BR1.2, BR1.4; entities.md > TokenRevocation | Token signing key management is not stated. BR1.4 checks the signature, but the key source, rotation on restart, and clock-skew tolerance for the expiry check are not given. | State where the signing key comes from (configuration or secret store, never hard-coded), what happens on restart or rotation, and the clock-skew tolerance used by the expiry check. |
 
-**Verdict:** NOT-READY
+**Verdict:** READY
 
-Summary: The coverage is largely sound and the rules match Q1, Q3, and Q5. Three Major gaps block implementation without guessing: the Q4 test-fixture accounts are not specified, the token hand-over from sign-in to `/chat` under in-memory storage is not described, and U1's read of the U2-owned `app_user` table contradicts the "U1 depends on nothing" boundary.
+Summary: All findings addressed. R-01: BR1.10 and functional-spec.md Test accounts section now specify `dev-traveller`/`TRAVEL_APP_DEV_TRAVELLER_PASSWORD` and `dev-admin`/`TRAVEL_APP_DEV_ADMIN_PASSWORD`, idempotent creation at startup in development profile only, with BR1.14 password validation. R-02: BR1.20 added — client-side navigation to `/chat` keeping the token in page memory; full page reload returns to sign-in page. R-03: unit-of-work.md updated — `app_user` owned by U1, U2 depends on U1 (writes through U1's user store), U1 does not depend on U2; dependency direction declared (acyclic). R-04: BR6.3 covers supplied-conversationId branches (404 NOT_FOUND unknown, 403 NOT_OWNER another user); functional-spec.md Workflow 4 step 3 and error table reference both. R-05: traceability.json acceptance_criteria added — AC6.2.1 partial (remainder to U3), AC1.2.1 handoff (U3 owns query-page destination, U1 interim `/chat`). R-06: confirmed — BR1.12 keeps tokens after password change; BR1.7 returns 401 TOKEN_INVALID for logout on revoked token. R-07: resolved — functional-design-questions.md has `[Answer]: A` for Q1–Q5. R-08: sufficient — BR1.11 states signing key from environment, restart keeps tokens while key unchanged, 60-second clock skew.
 
 ### Findings
 
 | ID | Severity | Location | Finding | Required action | Status |
 |---|---|---|---|---|---|
-| - | - | - | No findings | No action required | Resolved |
+| R-01 | Major | rules.md > BR1.10; functional-spec.md > Test accounts | Q4 test accounts not specified | BR1.10 now names `dev-traveller`/`TRAVEL_APP_DEV_TRAVELLER_PASSWORD` and `dev-admin`/`TRAVEL_APP_DEV_ADMIN_PASSWORD`, idempotent startup creation in development only, BR1.14 enforced at startup | Resolved |
+| R-02 | Major | functional-spec.md > Workflows; rules.md | Token hand-over to `/chat` not described | BR1.20 added: client-side navigation to `/chat` keeping token in memory; reload returns to sign-in page | Resolved |
+| R-03 | Major | unit-of-work.md; entities.md; contract-summary.md | U1 reads U2-owned `app_user`; boundary contradicted | `app_user` owned by U1; U2 depends on U1; U1 does not depend on U2; acyclic dependency direction declared | Resolved |
+| R-04 | Minor | rules.md > BR6.3; functional-spec.md > Workflow 4 | Supplied `conversationId` branch not covered | BR6.3 covers 404 NOT_FOUND (unknown) and 403 NOT_OWNER (another user); Workflow 4 step 3 and error table reference both | Resolved |
+| R-05 | Minor | traceability.json > AC6.2.1, AC1.2.1 | Acceptance criteria coverage overstated | acceptance_criteria added: AC6.2.1 partial (remainder to U3), AC1.2.1 handoff (U3 query page, U1 interim `/chat`) | Resolved |
+| R-06 | Minor | functional-spec.md > Token state machine; rules.md > BR1.7, BR1.12 | Missing transitions for credential change, role change, logout on revoked token | Confirmed: BR1.12 keeps tokens after password change; BR1.7 returns 401 TOKEN_INVALID for logout on already-revoked token | Resolved |
+| R-07 | Minor | functional-design-questions.md > Q1–Q5 | `[Answer]:` tags blank | `[Answer]: A` recorded for Q1–Q5 | Resolved |
+| R-08 | Minor | rules.md > BR1.11 | Signing key management not stated | BR1.11 states key from environment, restart keeps tokens while key unchanged, 60-second clock skew | Resolved |

@@ -1,0 +1,38 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-knowledge",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR5.1",
+    "NFR6.1",
+    "NFR15.1",
+    "NFR15.2",
+    "NFR15.3",
+    "NFR15.4",
+    "NFR15.5",
+    "NFR1.1",
+    "NFR8.1",
+    "NFR9.1",
+    "NFR10.1",
+    "NFR11.1",
+    "NFR11.2",
+    "NFR3.1"
+  ],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "performance-design.md: single-round-trip Qdrant query with payload, batched catalogue lookup, 5s Qdrant timeout" },
+    { "id": "NFR5.1", "status": "OK", "target": "performance-design.md: 100-chunk embedding batches, 100-point Qdrant write batches, size caps" },
+    { "id": "NFR6.1", "status": "OK", "target": "performance-design.md: single vector search with payload, timeout bounds (NFR6.1 measured by future timer)" },
+    { "id": "NFR15.1", "status": "OK", "target": "security-design.md: JWT + Administrator role check before file read" },
+    { "id": "NFR15.2", "status": "OK", "target": "security-design.md: QDRANT_API_KEY header, redaction in toString" },
+    { "id": "NFR15.3", "status": "OK", "target": "security-design.md: plain text rendering, no HTML" },
+    { "id": "NFR15.4", "status": "OK", "target": "security-design.md: CR3.1 provider-key rule, no key logging" },
+    { "id": "NFR15.5", "status": "OK", "target": "security-design.md: conditional NetworkPolicy and QDRANT_API_KEY guidance" },
+    { "id": "NFR1.1", "status": "OK", "target": "scalability-design.md: 5s planning knowledge-timeout with graceful fallback in SectionGatherer" },
+    { "id": "NFR8.1", "status": "OK", "target": "scalability-design.md: bounded Hikari pool (10) and stateless pods" },
+    { "id": "NFR9.1", "status": "OK", "target": "scalability-design.md: backpressure via bounded pools, bounded by provider rate limits" },
+    { "id": "NFR10.1", "status": "OK", "target": "reliability-design.md: stable error codes and 503 mapping, embedding error counting" },
+    { "id": "NFR11.1", "status": "OK", "target": "performance-design.md: 1 MiB upload cap, text held once, no full-collection read" },
+    { "id": "NFR11.2", "status": "OK", "target": "scalability-design.md: no-purge retention noted, capacity monitored against 10 GiB PVC" },
+    { "id": "NFR3.1", "status": "OK", "target": "reliability-design.md: KnowledgeEmbedder maps failure to EMBEDDING_UNAVAILABLE and increments embedding.error" }
+  ]
+}

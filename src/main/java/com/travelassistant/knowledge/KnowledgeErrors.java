@@ -82,4 +82,17 @@ public final class KnowledgeErrors {
         "VECTOR_STORE_UNAVAILABLE",
         "The knowledge index did not answer. Nothing was saved; try again shortly.");
   }
+
+  /**
+   * The document was changed by another writer between the first read and the row lock. The staged
+   * vectors are discarded and nothing changed.
+   *
+   * @return the refusal
+   */
+  public static ApiException concurrentUpdate() {
+    return new ApiException(
+        HttpStatus.CONFLICT,
+        "CONCURRENT_UPDATE",
+        "The document was changed by another administrator. Nothing was saved; try again.");
+  }
 }

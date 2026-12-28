@@ -15,6 +15,15 @@ app:
   # Health probes and actuator endpoints. Not in the Service or the ingress.
   managementPort: 8081
   profile: prod
+  # Application-connector HTTP/HTTPS toggle (server.ssl.enabled, CR5). HTTP is enabled by default.
+  # TLS for the public host is terminated at the ingress (tls.* below). Set ssl.enabled=true for
+  # pod-level HTTPS: the keystore must be reachable in the pod (for example a mounted path passed via
+  # app.env or a classpath resource), and the ingress then forwards with backend-protocol: HTTPS.
+  ssl:
+    enabled: false
+    keyStore: ""
+    keyStoreType: PKCS12
+    keyAlias: ""
   # Name of a Secret that holds the keys listed in templates/secret.yaml.
   # Leave empty to have the chart create one from secrets.* below.
   existingSecret: ""
@@ -46,6 +55,10 @@ secrets:
   # app.existingSecret to a Secret created by the pipeline from the CI store.
   postgresPassword: ""
   jwtSecret: ""
+  # Keystore password for app.ssl.enabled=true (rendered into SERVER_SSL_KEY_STORE_PASSWORD).
+  # Required when the chart creates the Secret and app.ssl.enabled is true; when using
+  # app.existingSecret, put SERVER_SSL_KEY_STORE_PASSWORD in that Secret instead.
+  sslKeyStorePassword: ""
   # One key per chat model provider (change request 1). The Secret holds only the key of the
   # provider in llm.provider; the others are never written.
   anthropicApiKey: ""

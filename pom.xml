@@ -151,7 +151,8 @@
 
       <!-- Coverage: measured on the combined unit and integration data (failsafe appends to the
            same jacoco.exec). The check in verify fails the build below the floor (change request 2,
-           Part C): the bundle line coverage and the identity and chat packages each at 0.80. -->
+           Part C): the bundle line coverage and the identity, chat, and planning packages each at
+           0.80. -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
@@ -193,6 +194,7 @@
                   <includes>
                     <include>com.travelassistant.identity</include>
                     <include>com.travelassistant.chat</include>
+                    <include>com.travelassistant.planning</include>
                   </includes>
                   <limits>
                     <limit>

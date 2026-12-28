@@ -1,0 +1,27 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-28T07:44:33Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Critical | aidlc/spaces/default/intents/261224-springai-pd/construction/u4-knowledge/functional-design/rules.md > BR4.10 logic (and functional-spec.md > Replace step 4) | BR4.10 specifies post-commit cleanup as "remove the vectors whose revision is not the new one", which the code implements via `deleteOtherRevisions` (`must_not` on the new revisionId) in `DocumentService.removeRevisionQuietly`. Unlike a failed replace's compensation (fixed to remove only its own staged revisionId), a successful replace's cleanup is not safe against a later committed revision. Sequence: Replace A commits revision R1; Replace B then pre-reads head R1, stages R2, and commits R2; A's delayed post-commit cleanup (slow Qdrant call, GC pause, scheduling delay) runs `deleteOtherRevisions` keeping only R1 and therefore deletes R2's live vectors. The catalogue row points to R2 while R2's vectors are gone, so the document silently vanishes from retrieval, contradicting BR4.8's guarantee that the catalogue never points at missing vectors. The replace transaction already returns `previousRevision` (`DocumentService.java` lines 178-194) but cleanup ignores it. | Change BR4.10 and the Replace flow so post-commit cleanup deletes only the `previousRevision` captured in the update transaction, using `KnowledgeVectorStore.deleteRevision(collection, documentId, previousRevisionId)`, never `deleteOtherRevisions`. Align `DocumentService.removeRevisionQuietly` with that rule (using the `previousRevision` value it already receives). | New |
+| R-02 | Minor | aidlc/spaces/default/intents/261224-springai-pd/construction/u4-knowledge/functional-design/functional-spec.md > Failure behaviour table ("Database down during replace or delete") | The row states "Transaction rolls back; the previous revision remains current" for both replace and delete. For delete, BR4.12 and Delete step 3 remove the vectors from Qdrant before deleting the row, so a database failure or commit failure after vector removal leaves the row present but with no vectors in Qdrant; retrieval returns no hits for it. The table also lists 503 for DELETE as "nothing removed" (line 35) without noting the partial vector removal case already described in Delete step 3. | Split the database-failure row into replace (previous revision and its vectors remain current) and delete (transaction rolls back leaving the catalogue row, but its vectors were already removed from Qdrant, so retrieval returns no hits and re-running delete completes removal), and make the DELETE 503 description consistent with that state. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261224-springai-pd/construction/u4-knowledge/functional-design/rules.md > BR4.4 logic and BR4.8 logic | BR4.4 and BR4.8 say a vector write failure means nothing was written and cleanup "removes nothing else (none written)", whereas functional-spec.md Load step 6 says a vector write failure removes what was written and `DocumentService.load` runs `discardQuietly(documentId, null)` on vector write failure to clean up partially written points. In addition, BR4.8 lists `DocumentService.replace` in `applies_to` and in its statement, but its `logic` describes only `load`. | Align BR4.4 and BR4.8 with Load step 6: on a vector write failure return 503 VECTOR_STORE_UNAVAILABLE and run best-effort removal of vectors written for this load/revision (since Qdrant writes can partially succeed), keeping cleanup failures logged rather than raised. Either add a brief replace clause to BR4.8's logic referencing BR4.10 compensation or narrow `applies_to` to load. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261224-springai-pd/construction/u4-knowledge/functional-design/rules.md > BR4.8 and BR4.16 `source` fields | BR4.8 cites `NFR6 (no partial state)`, but NFR6 in `requirements.md` is "Knowledge retrieval from Qdrant: P95 under 150 ms", which does not state a partial-state rule. BR4.16 cites `NFR3 (degrade with a clear message)`, but NFR3 is "Embedding success rate: at least 99.5%", not a degradation-message rule. | Correct the NFR citations on BR4.8 and BR4.16 so each names the requirement it actually relies on (or cite the decision/AC that defines the no-partial-state and 503 refusal behavior), and place NFR6's retrieval latency target with the retrieval rules if needed. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| traceability sensor (reported in dispatch brief, not re-run here) | PASS (`pass: true`, 0 findings) | Traceability sensor coverage is satisfied; sensor pass does not check the cleanup semantics in BR4.10. |
+| JSON parse of `traceability.json` | PASS | File parses as valid JSON; no schema or syntax issue found. |
+
+### Summary
+
+The document load, role-check ordering, paging, and retrieval contracts line up with the shared C4/C7/C11 contracts and the existing code, and R-01's staged-replace compensation is sound. However, the post-commit cleanup rule in BR4.10 repeats the same cross-revision deletion hazard on the success path by deleting every revision other than its own after commit, which can wipe a subsequently committed revision's live vectors and leave the catalogue pointing at missing vectors.

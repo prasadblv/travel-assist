@@ -1,0 +1,41 @@
+{
+  "unit": "u2-identity",
+  "stage": "nfr-design",
+  "methodology": "test-after",
+  "upstream_ids": [
+    "NFR2.14",
+    "NFR2.15",
+    "NFR2.16",
+    "NFR2.17",
+    "NFR2.18",
+    "NFR4.6",
+    "NFR4.7",
+    "NFR12",
+    "NFR14",
+    "BR1.20",
+    "BR1.21",
+    "BR1.28",
+    "BR1.30",
+    "BR1.32",
+    "C5",
+    "C6"
+  ],
+  "coverage": [
+    { "id": "NFR2.14", "status": "OK", "target": "security-design.md" },
+    { "id": "NFR2.15", "status": "OK", "target": "security-design.md" },
+    { "id": "NFR2.16", "status": "OK", "target": "security-design.md" },
+    { "id": "NFR2.17", "status": "OK", "target": "security-design.md" },
+    { "id": "NFR2.18", "status": "OK", "target": "security-design.md" },
+    { "id": "NFR4.6", "status": "OK", "target": "reliability-design.md" },
+    { "id": "NFR4.7", "status": "OK", "target": "reliability-design.md" },
+    { "id": "NFR12", "status": "OK", "target": "observability-design.md" },
+    { "id": "NFR14", "status": "OK", "target": "observability-design.md" },
+    { "id": "BR1.20", "status": "OK", "target": "security-design.md" },
+    { "id": "BR1.21", "status": "OK", "target": "reliability-design.md" },
+    { "id": "BR1.28", "status": "OK", "target": "reliability-design.md" },
+    { "id": "BR1.30", "status": "OK", "target": "security-design.md" },
+    { "id": "BR1.32", "status": "OK", "target": "security-design.md" },
+    { "id": "C5", "status": "OK", "target": "logical-components.md" },
+    { "id": "C6", "status": "OK", "target": "logical-components.md" }
+  ]
+}

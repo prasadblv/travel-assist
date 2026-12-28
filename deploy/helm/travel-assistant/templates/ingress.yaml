@@ -12,6 +12,9 @@ metadata:
     cert-manager.io/cluster-issuer: {{ .Values.tls.clusterIssuer | quote }}
     nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.2 TLSv1.3"
     {{- end }}
+    {{- if .Values.app.ssl.enabled }}
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    {{- end }}
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}

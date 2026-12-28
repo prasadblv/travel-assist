@@ -1,7 +1,6 @@
 # Functional Specification: U2 Identity
 
-> Unit: `u2-identity` (Bolt B2). Built by hand, outside the AI-DLC engine, on 2026-12-25.
-> Sources: `unit-of-work.md` (U2 scope), `user-stories/stories.md` (US1.1, US1.4, A-5, A-7), `refined-mockups/mockups.md` (Screen 6) and `interaction-spec.md`, `contract-design/contract-summary.md` (C2, C5, C6, error table), and U1's functional design (the sign-in and token behaviour U2 builds on).
+> Unit: `u2-identity` (Bolt B2). Built from `unit-of-work.md` (U2 scope), `requirements.md` (FR1), `components.md` (Identity component), `user-stories/stories.md` (US1.1, US1.4, A-5, A-7), `refined-mockups/mockups.md` (Screen 6) and `interaction-spec.md`, `contract-design/contract-summary.md` (C2, C5, C6, error table), and U1's functional design (the sign-in and token behaviour U2 builds on).
 
 ## Scope
 

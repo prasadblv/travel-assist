@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
  */
 public final class PlanningErrors {
 
+  /** The question shown when a travel request gives no destination (BR2.2). */
+  public static final String DESTINATION_PROMPT = "Which city would you like to plan for?";
+
   private PlanningErrors() {}
 
   /**
@@ -32,10 +35,7 @@ public final class PlanningErrors {
    */
   public static ApiException noDestination() {
     return new ApiException(
-        HttpStatus.BAD_REQUEST,
-        "NO_DESTINATION",
-        "Which city would you like to plan for?",
-        "destination");
+        HttpStatus.BAD_REQUEST, "NO_DESTINATION", DESTINATION_PROMPT, "destination");
   }
 
   /**

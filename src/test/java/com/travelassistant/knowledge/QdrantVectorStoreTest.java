@@ -155,6 +155,21 @@ class QdrantVectorStoreTest {
   }
 
   @Test
+  void deleteRevisionMatchesOnlyTheNamedRevisionAndNeverDeletesOthers() {
+    String winnerRevision = "33333333-3333-3333-3333-333333333333";
+    store.deleteRevision(COLLECTION, DOCUMENT, REVISION);
+
+    String body = stub.received().get(0).body();
+    assertThat(body)
+        .doesNotContain("must_not")
+        .doesNotContain(winnerRevision)
+        .contains("\"key\":\"documentId\"")
+        .contains(DOCUMENT)
+        .contains("\"key\":\"revisionId\"")
+        .contains(REVISION);
+  }
+
+  @Test
   void theApiKeyIsSentWhenConfigured() throws IOException {
     try (QdrantStub keyed = new QdrantStub()) {
       keyed.reply(200, "{\"result\":{\"config\":{\"params\":{\"vectors\":{\"size\":3}}}}}");

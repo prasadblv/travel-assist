@@ -11,7 +11,7 @@
 | Passwords | BCrypt, cost factor 12; the password rule is a shared validator used by fixtures and, later, U2 | S1.1, S1.11, S1.12, BR1.14 |
 | Error responses | Problem Details with stable codes; wrong credentials never say which part failed | S1.4 |
 | Fixture accounts | Development profile only; passwords from environment variables and checked at startup | S1.6, BR1.10 |
-| Transport | HTTPS at the ingress; TLS 1.2 or later, HTTP/2; HTTP inside the cluster | S1.8 |
+| Transport | HTTPS at the ingress; TLS 1.2 or later, HTTP/2. Inside the cluster the application connector uses HTTP by default with an HTTP/HTTPS toggle (`server.ssl.enabled` = `${SERVER_SSL_ENABLED:false}` in `application.yml`, CR5); setting `SERVER_SSL_ENABLED=true` enables HTTPS on Tomcat with `server.ssl` key-store certificate settings (`key-store`, `key-store-password` from env/Secret, `key-store-type`, `key-alias`) and HTTP/2 on TLS | S1.8 |
 | Input checks | Message and password inputs validated at the boundary | S1.9 |
 | Brute force | No lockout (Q1 of Functional Design, A); risk accepted and recorded | S1.13 |
 | Secrets in logs | Logs never carry tokens, passwords, or message text (Q4 A) | O1.2 |

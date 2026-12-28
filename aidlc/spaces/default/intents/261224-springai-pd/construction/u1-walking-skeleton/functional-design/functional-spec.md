@@ -35,7 +35,7 @@
 
 ## Test accounts (Q4 A)
 
-At startup in the development profile, the application creates one TRAVELLER and one ADMINISTRATOR if their usernames are missing, with passwords from environment variables (BR1.10). Production starts without them.
+At startup in the development profile, the application creates one TRAVELLER (username `dev-traveller`, password from `TRAVEL_APP_DEV_TRAVELLER_PASSWORD`) and one ADMINISTRATOR (username `dev-admin`, password from `TRAVEL_APP_DEV_ADMIN_PASSWORD`) if their usernames are absent. The operation is idempotent: re-running startup does not duplicate accounts or fail because they already exist. Passwords must satisfy BR1.14 (at least 12 characters, one letter, one digit); the application does not start if either password is missing or fails the rule. Production starts without them.
 
 ## Workflow 4: Minimal chat (US6.2 in part)
 

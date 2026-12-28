@@ -63,6 +63,22 @@ class DocumentReaderTest {
     assertThat(DocumentReader.read(file("bom.txt", "\uFEFFParis"), LIMIT)).isEqualTo("Paris");
   }
 
+  @Test
+  void refusesABomOnlyFileWith400ValidationFailed() {
+    assertRefused(() -> DocumentReader.read(file("bom.txt", "\uFEFF"), LIMIT), "file");
+    byte[] bomBytes = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
+    assertRefused(
+        () ->
+            DocumentReader.read(
+                new MockMultipartFile("file", "bom.txt", "text/plain", bomBytes), LIMIT),
+        "file");
+  }
+
+  @Test
+  void refusesABomPlusWhitespaceFileWith400ValidationFailed() {
+    assertRefused(() -> DocumentReader.read(file("bomspace.txt", "\uFEFF  \n\t"), LIMIT), "file");
+  }
+
   private static void assertRefused(Runnable read, String field) {
     assertThatThrownBy(read::run)
         .isInstanceOfSatisfying(

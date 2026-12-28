@@ -1,9 +1,10 @@
 package com.travelassistant.planning;
 
 /**
- * Chat request body (contract ChatMessageRequest, with the U3 additions). Omit {@code
- * conversationId} to start a new conversation (Q5 A). Give {@code trip} to ask for a plan; without
- * it the message is a chat message and no plan is made (FR2.2).
+ * Chat request body (contract ChatMessageRequest: {@code conversationId}, {@code message}, {@code
+ * minimumHotelRating}; {@code trip} is an additive optional shortcut). Omit {@code conversationId}
+ * to start a new conversation (Q5 A). A travel request is recognized either from {@code trip} or
+ * from plain-language travel intent and destination in {@code message} (FR2.1, FR2.2).
  *
  * @param conversationId existing conversation, or null
  * @param message the traveller's message; required unless a trip is given

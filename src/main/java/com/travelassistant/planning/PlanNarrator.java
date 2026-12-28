@@ -72,11 +72,36 @@ public class PlanNarrator {
    * @throws com.travelassistant.shared.ApiException with an LLM_* code when the model fails
    */
   public String narrate(TripRequest trip, int rating, GatheredInfo info) {
+    return narrate(trip, rating, info, List.of());
+  }
+
+  /**
+   * Writes the plan text with the earlier messages of this conversation as context (BR2.3, US2.3,
+   * Workflow 2 step 2). Earlier user and assistant messages are sent to the model before the plan
+   * facts when a model is configured; without a model the narrative is built from the same facts.
+   *
+   * @param trip the checked trip
+   * @param rating the minimum hotel rating
+   * @param info the gathered sections and knowledge
+   * @param history earlier messages of this conversation only, oldest first; may be null
+   * @return the plan text, never blank
+   * @throws com.travelassistant.shared.ApiException with an LLM_* code when the model fails
+   */
+  public String narrate(
+      TripRequest trip, int rating, GatheredInfo info, List<ChatMessage> history) {
     if (models.client().isEmpty()) {
       return plainNarrative(trip, info);
     }
     String facts = mapper.writeValueAsString(facts(trip, rating, info));
-    return complete(PLAN_INSTRUCTION, List.of(new LlmMessage(LlmRole.USER, facts)));
+    List<LlmMessage> messages = new ArrayList<>();
+    if (history != null) {
+      for (ChatMessage earlier : history) {
+        LlmRole role = earlier.role() == MessageRole.USER ? LlmRole.USER : LlmRole.ASSISTANT;
+        messages.add(new LlmMessage(role, earlier.text()));
+      }
+    }
+    messages.add(new LlmMessage(LlmRole.USER, facts));
+    return complete(PLAN_INSTRUCTION, messages);
   }
 
   /**

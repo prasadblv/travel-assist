@@ -113,8 +113,8 @@ rules:
     category: policy
     applies_to: User (skeleton fixture)
     trigger: the application starts with the development profile
-    logic: IF profile is development THEN create one TRAVELLER and one ADMINISTRATOR if their usernames are absent, with passwords read from environment variables (NFR15); never in the production profile
-    violation: the application does not start if the passwords are missing in development
+    logic: IF profile is development THEN create one TRAVELLER (username `dev-traveller`, password from `TRAVEL_APP_DEV_TRAVELLER_PASSWORD`) and one ADMINISTRATOR (username `dev-admin`, password from `TRAVEL_APP_DEV_ADMIN_PASSWORD`) if their usernames are absent; the operation is idempotent — re-running startup does not duplicate accounts or fail because they already exist. Never in the production profile. Passwords must satisfy BR1.14 (at least 12 characters, one letter, one digit); the application does not start if either password is missing or fails the rule in development.
+    violation: the application does not start if either password is missing or fails the password rule in development
     source: Functional Design Q4 (answer A), NFR15
   - id: BR1.11
     statement: The token signing key comes from the environment, never from source. Tokens stay valid across a restart while the key is unchanged; changing the key invalidates existing tokens.
@@ -172,6 +172,15 @@ rules:
     logic: The embed operation takes the texts and an input type, and a call without a type does not compile. DOCUMENT is for texts stored for later retrieval; QUERY is for texts a user searches with. Voyage receives the type as input_type with the value document or query; OpenAI has no input-type field, so the type is not sent to it. IF the call runs past its timeout THEN EMBEDDING_TIMEOUT; IF the provider cannot be reached, answers 429 or 5xx, or sends a reply that is not usable THEN EMBEDDING_UNAVAILABLE; IF the provider refuses the request with another 4xx THEN EMBEDDING_REJECTED; IF a returned vector has another length than the configured dimension THEN EMBEDDING_DIMENSION_MISMATCH. Logs carry the provider, the model, the count, the outcome and the duration only; the input type may be logged, the texts never. U4 passes DOCUMENT on every call that stores a chunk and QUERY on every call that embeds a question; the choice is part of the retrieval contract, so U4 must not reuse one type for both
     violation: the failure code is raised to the caller; no partial result is returned
     source: change request 2 (C2 to C4); O1.2, S1.4
+  - id: BR1.20
+    statement: After successful login the SPA navigates client-side to /chat keeping the token in page memory; a full page reload returns to the sign-in page.
+    category: policy
+    applies_to: post-login navigation
+    trigger: a successful login (BR1.2)
+    logic: IF login succeeds THEN keep the issued token in page memory and navigate client-side to /chat without a full page navigation that would clear memory; IF the page is reloaded THEN show the sign-in page (no valid token in memory)
+    violation: a full page navigation after login clears the token and forces re-sign-in
+    source: Functional Design Q2 (answer A)
+
   - id: BR1.19
     statement: The build fails below 80% line coverage on the combined unit and integration data, for the whole bundle and for the identity and chat packages.
     category: constraint

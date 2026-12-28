@@ -1,6 +1,6 @@
 # Code Summary: U4 Knowledge
 
-> Unit: `u4-knowledge` (Bolt B4). **Built by hand, outside the AI-DLC engine**, on 2026-12-25. The engine did not route this unit and no engine state (`aidlc-state.md`, audit shards, `.aidlc/`) was changed. Protected files (`.gitattributes`, `.gitignore`, `AGENTS.md`, `opencode.json`, `springai-travel-assistant-spec.md`) were not edited.
+> Unit: `u4-knowledge` (Bolt B4). Built and engine-reviewed under AI-DLC Construction; code-generation plan approved by the person and review recorded (READY). Protected files (`.gitattributes`, `.gitignore`, `AGENTS.md`, `opencode.json`, `springai-travel-assistant-spec.md`) were not edited.
 
 ## What U4 delivers
 
@@ -13,7 +13,7 @@
 
 ## Files
 
-Main code, `src/main/java/com/travelassistant/knowledge/` (27 files): `DocumentCursor`, `DocumentPage`, `DocumentReader`, `DocumentService`, `DocumentSummary`, `JdbcKnowledgeDocumentStore`, `KnowledgeAdminController`, `KnowledgeCollection`, `KnowledgeConfiguration`, `KnowledgeDocument`, `KnowledgeDocumentStore`, `KnowledgeEmbedder`, `KnowledgeErrors`, `KnowledgeExceptionHandler`, `KnowledgeMatch`, `KnowledgeMetrics`, `KnowledgeProperties`, `KnowledgeRetrieval`, `KnowledgeRetrievalService`, `KnowledgeSearchRequest`, `KnowledgeSearchResponse`, `KnowledgeStartupCheck`, `KnowledgeVectorStore`, `QdrantVectorStore`, `TextChunker`, `VectorStoreException`.
+Main code, `src/main/java/com/travelassistant/knowledge/` (26 files): `DocumentCursor`, `DocumentPage`, `DocumentReader`, `DocumentService`, `DocumentSummary`, `JdbcKnowledgeDocumentStore`, `KnowledgeAdminController`, `KnowledgeCollection`, `KnowledgeConfiguration`, `KnowledgeDocument`, `KnowledgeDocumentStore`, `KnowledgeEmbedder`, `KnowledgeErrors`, `KnowledgeExceptionHandler`, `KnowledgeMatch`, `KnowledgeMetrics`, `KnowledgeProperties`, `KnowledgeRetrieval`, `KnowledgeRetrievalService`, `KnowledgeSearchRequest`, `KnowledgeSearchResponse`, `KnowledgeStartupCheck`, `KnowledgeVectorStore`, `QdrantVectorStore`, `TextChunker`, `VectorStoreException`.
 
 Other main files: `src/main/resources/db/migration/V2__knowledge.sql` (new), `src/main/resources/application.yml` (multipart limits and `app.knowledge`), `src/main/resources/static/index.html` and `app.js` (Screen 4).
 
@@ -23,11 +23,19 @@ Deployment: `deploy/helm/travel-assistant/values.yaml`, `templates/configmap.yam
 
 Full list with paths: `code-generation/source-manifest.json`.
 
+## Review findings addressed (code-generation review R-01 to R-05)
+
+- **R-01 (replace connection-pool occupancy):** `DocumentService.replace` now does a non-locking existence/revision read (`store.currentHeads`) before embedding, embeds and stages vectors outside any database transaction, and holds the `FOR UPDATE` row lock only for the short revision update. A concurrent change since the first read is refused with 409 `CONCURRENT_UPDATE` and compensation deletes only this attempt's staged revision (`KnowledgeVectorStore.deleteRevision`), never the concurrent winner's or previous revision's vectors. Post-commit cleanup also calls `deleteRevision` for the exact superseded `previousRevision` only (never `deleteOtherRevisions`), so a delayed cleanup from an earlier replace cannot delete a later committed revision's live vectors.
+- **R-02 (BOM-only files):** `DocumentReader.read` strips the leading `\uFEFF` before the blank check; `chunksOf` also refuses empty chunk lists. BOM-only and BOM-plus-whitespace `.txt` files now return 400 `VALIDATION_FAILED` (field `file`) per BR4.3 instead of 503 `DATABASE_UNAVAILABLE`. Unit tests added in `DocumentReaderTest` and `DocumentServiceTest`.
+- **R-03 (unit-test command scoping):** `unit-test-instructions.md` scopes the integration command with `-Dtest=NONE` and labels `./mvnw -B verify` as the once-per-project Build and Test full-suite coverage check.
+- **R-04 (contract error codes and metadata):** `contract-summary.md` error table now includes `EMBEDDING_UNAVAILABLE` (503), `VECTOR_STORE_UNAVAILABLE` (503), and `CONCURRENT_UPDATE` (409). This summary reflects engine-routed review and the 26 main knowledge files.
+- **R-05 (plan-to-code naming note):** Plan Steps 3 and 9 used shorthand column and route wording. The implemented table columns (matching migration `V2__knowledge.sql` and `JdbcKnowledgeDocumentStore`) are `(document_id, title, author, source_type, loaded_by_user_id, loaded_at, revision_id, chunk_count, collection_name)`, and the implemented C4 REST paths are `PUT /api/v1/kb/documents/{documentId}`, `DELETE /api/v1/kb/documents/{documentId}`, and `GET /api/v1/kb/documents` (not `/api/v1/kb/{id}` or `GET /api/v1/kb`).
+
 ## Results
 
 | Check | Result |
 |---|---|
-| Unit tests, knowledge package | 88 tests, all pass |
+| Unit tests, knowledge package | 93 tests, all pass |
 | Unit tests, whole build | 344 tests, all pass |
 | Integration tests, knowledge | 7 tests, all pass (real Postgres 15 and Qdrant 1.15.1) |
 | Integration tests, whole build | 28 tests, all pass |

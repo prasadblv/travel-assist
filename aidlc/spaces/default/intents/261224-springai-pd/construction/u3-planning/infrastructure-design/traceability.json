@@ -1,0 +1,31 @@
+{
+  "unit": "u3-planning",
+  "stage": "infrastructure-design",
+  "upstream_ids": [
+    "NFR15", "NFR8", "NFR9", "BR2.1", "BR2.5", "BR2.6", "BR2.9", "BR2.13", "O1.1", "O1.3", "O1.4",
+    "NFR1.1", "NFR7.1", "NFR10.1", "NFR15.1", "NFR15.2", "NFR15.3", "NFR13.1", "NFR8.1", "NFR9.1", "NFR3.1"
+  ],
+  "coverage": [
+    { "id": "NFR15", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR8", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR9", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "BR2.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "BR2.5", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "BR2.6", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "BR2.9", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "BR2.13", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "O1.1", "status": "OK", "target": "monitoring-design.md" },
+    { "id": "O1.3", "status": "OK", "target": "monitoring-design.md" },
+    { "id": "O1.4", "status": "OK", "target": "monitoring-design.md" },
+    { "id": "NFR1.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR7.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR10.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR15.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR15.2", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR15.3", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR13.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR8.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR9.1", "status": "OK", "target": "infrastructure-specification.md" },
+    { "id": "NFR3.1", "status": "OK", "target": "infrastructure-specification.md" }
+  ]
+}

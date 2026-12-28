@@ -158,22 +158,39 @@ public class DocumentService {
             revision,
             chunks.size(),
             collection.name());
-    // The row is locked first, so an unknown id is refused before any embedding call (BR4.12).
-    UUID previousRevision =
-        transactions.execute(
-            status -> {
-              KnowledgeDocument current =
-                  store.lockById(documentId).orElseThrow(KnowledgeErrors::notFound);
-              List<float[]> embedded = embedder.embed(chunks, EmbeddingInputType.DOCUMENT);
-              try {
-                writeChunks(documentId, revision, chunks, embedded);
+    // Non-locking existence check first so an unknown id is refused before embedding (BR4.12)
+    // without holding a pooled DB connection or row lock across slow provider calls (R-01).
+    KnowledgeDocumentStore.DocumentHead head =
+        store.currentHeads(List.of(documentId.toString())).get(documentId.toString());
+    if (head == null) {
+      throw KnowledgeErrors.notFound();
+    }
+    UUID expectedRevision = UUID.fromString(head.revisionId());
+    List<float[]> embedded = embedder.embed(chunks, EmbeddingInputType.DOCUMENT);
+    try {
+      writeChunks(documentId, revision, chunks, embedded);
+    } catch (RuntimeException failure) {
+      discardRevisionQuietly(documentId, revision);
+      throw failure;
+    }
+    UUID previousRevision;
+    try {
+      previousRevision =
+          transactions.execute(
+              status -> {
+                KnowledgeDocument current =
+                    store.lockById(documentId).orElseThrow(KnowledgeErrors::notFound);
+                if (!current.revisionId().equals(expectedRevision)) {
+                  throw KnowledgeErrors.concurrentUpdate();
+                }
                 store.updateRevision(next);
-              } catch (RuntimeException failure) {
-                discardQuietly(documentId, current.revisionId());
-                throw failure;
-              }
-              return current.revisionId();
-            });
+                return current.revisionId();
+              });
+    } catch (RuntimeException failure) {
+      // Remove only this attempt's staged revision; never delete a concurrent winner's revision.
+      discardRevisionQuietly(documentId, revision);
+      throw failure;
+    }
     removeRevisionQuietly(documentId, revision, previousRevision);
     LOG.info("document replaced: documentId={} chunks={}", documentId, chunks.size());
     return DocumentSummary.of(next);
@@ -234,7 +251,12 @@ public class DocumentService {
 
   private List<String> chunksOf(MultipartFile file) {
     String text = DocumentReader.read(file, properties.maxUploadBytes());
-    return TextChunker.chunk(text, properties.chunkSize(), properties.chunkOverlap());
+    List<String> chunks =
+        TextChunker.chunk(text, properties.chunkSize(), properties.chunkOverlap());
+    if (chunks.isEmpty()) {
+      throw KnowledgeErrors.validation("file", "The file has no text in it.");
+    }
+    return chunks;
   }
 
   /**
@@ -274,10 +296,19 @@ public class DocumentService {
     }
   }
 
-  /** After a committed replace, removes the vectors of the previous revision. */
+  /** Removes only the vectors of one staged revision; other revisions are never touched. */
+  private void discardRevisionQuietly(UUID documentId, UUID stagedRevision) {
+    try {
+      vectors.deleteRevision(collection.name(), documentId.toString(), stagedRevision.toString());
+    } catch (VectorStoreException failure) {
+      LOG.warn("could not remove staged vectors: documentId={}", documentId);
+    }
+  }
+
+  /** After a committed replace, removes only the superseded revision (never a newer revision). */
   private void removeRevisionQuietly(UUID documentId, UUID revision, UUID previousRevision) {
     try {
-      vectors.deleteOtherRevisions(collection.name(), documentId.toString(), revision.toString());
+      vectors.deleteRevision(collection.name(), documentId.toString(), previousRevision.toString());
     } catch (VectorStoreException failure) {
       LOG.warn(
           "previous vectors not yet removed: documentId={} previousRevision={}",

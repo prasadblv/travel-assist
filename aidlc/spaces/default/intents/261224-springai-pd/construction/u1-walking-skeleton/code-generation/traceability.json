@@ -736,8 +736,12 @@
         "src/main/java/com/travelassistant/embedding/EmbeddingConfiguration.java",
         "src/main/resources/application.yml (app.embedding)"
       ],
-      "rules": ["BR1.17"],
-      "tests": ["covered by C6 and C7 tests"]
+      "rules": [
+        "BR1.17"
+      ],
+      "tests": [
+        "covered by C6 and C7 tests"
+      ]
     },
     {
       "step": "C2",
@@ -747,24 +751,41 @@
         "src/main/java/com/travelassistant/embedding/EmbeddingHttpTransport.java",
         "src/main/java/com/travelassistant/embedding/AbstractEmbeddingClient.java"
       ],
-      "rules": ["BR1.18"],
-      "tests": ["OpenAiEmbeddingClientTest", "VoyageEmbeddingClientTest"]
+      "rules": [
+        "BR1.18"
+      ],
+      "tests": [
+        "OpenAiEmbeddingClientTest",
+        "VoyageEmbeddingClientTest"
+      ]
     },
     {
       "step": "C3",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["src/main/java/com/travelassistant/embedding/OpenAiEmbeddingClient.java"],
-      "rules": ["BR1.18"],
-      "tests": ["OpenAiEmbeddingClientTest (9)"]
+      "artifacts": [
+        "src/main/java/com/travelassistant/embedding/OpenAiEmbeddingClient.java"
+      ],
+      "rules": [
+        "BR1.18"
+      ],
+      "tests": [
+        "OpenAiEmbeddingClientTest (9)"
+      ]
     },
     {
       "step": "C4",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["src/main/java/com/travelassistant/embedding/VoyageEmbeddingClient.java"],
-      "rules": ["BR1.18"],
-      "tests": ["VoyageEmbeddingClientTest (8)"]
+      "artifacts": [
+        "src/main/java/com/travelassistant/embedding/VoyageEmbeddingClient.java"
+      ],
+      "rules": [
+        "BR1.18"
+      ],
+      "tests": [
+        "VoyageEmbeddingClientTest (8)"
+      ]
     },
     {
       "step": "C5",
@@ -779,17 +800,29 @@
       "step": "C6",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java"],
-      "rules": ["BR1.17"],
-      "tests": ["EmbeddingClientFactoryTest (11)"]
+      "artifacts": [
+        "src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java"
+      ],
+      "rules": [
+        "BR1.17"
+      ],
+      "tests": [
+        "EmbeddingClientFactoryTest (11)"
+      ]
     },
     {
       "step": "C7",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["src/main/java/com/travelassistant/embedding/EmbeddingCollections.java"],
-      "rules": ["BR1.17"],
-      "tests": ["EmbeddingCollectionsTest (4)"]
+      "artifacts": [
+        "src/main/java/com/travelassistant/embedding/EmbeddingCollections.java"
+      ],
+      "rules": [
+        "BR1.17"
+      ],
+      "tests": [
+        "EmbeddingCollectionsTest (4)"
+      ]
     },
     {
       "step": "C8",
@@ -806,10 +839,20 @@
       "step": "C9",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["src/test/java/com/travelassistant/identity/TokenServiceTest.java"],
-      "rules": ["BR1.4", "BR1.11"],
+      "artifacts": [
+        "src/test/java/com/travelassistant/identity/TokenServiceTest.java"
+      ],
+      "rules": [
+        "BR1.4",
+        "BR1.11"
+      ],
       "verification": "unit-only identity 79.4% -> 80.4%",
-      "tests": ["TokenServiceTest.refusesSignedTokenWithoutExpiry", "TokenServiceTest.refusesSignedTokenWithoutTokenId", "TokenServiceTest.refusesSignedTokenWhoseSubjectIsNotAUserId", "TokenServiceTest.refusesSignedTokenWithAnUnknownRole"]
+      "tests": [
+        "TokenServiceTest.refusesSignedTokenWithoutExpiry",
+        "TokenServiceTest.refusesSignedTokenWithoutTokenId",
+        "TokenServiceTest.refusesSignedTokenWhoseSubjectIsNotAUserId",
+        "TokenServiceTest.refusesSignedTokenWithAnUnknownRole"
+      ]
     },
     {
       "step": "C10",
@@ -820,7 +863,9 @@
         "deploy/helm/travel-assistant/templates/secret.yaml",
         "deploy/helm/travel-assistant/templates/configmap.yaml"
       ],
-      "rules": ["BR1.17"],
+      "rules": [
+        "BR1.17"
+      ],
       "verification": "helm lint and template for dev and prod across 4 chat and 2 embedding providers (16 cases); negative cases refused",
       "tests": []
     },
@@ -828,8 +873,12 @@
       "step": "C11",
       "change_request": 2,
       "status": "done",
-      "artifacts": [".github/workflows/ci.yml"],
-      "rules": ["BR1.17"],
+      "artifacts": [
+        ".github/workflows/ci.yml"
+      ],
+      "rules": [
+        "BR1.17"
+      ],
       "verification": "key check covers chat and embedding provider in staging and production steps",
       "tests": []
     },
@@ -837,8 +886,12 @@
       "step": "C12",
       "change_request": 2,
       "status": "done",
-      "artifacts": ["pom.xml (jacoco coverage-gate, coverage.minimum)"],
-      "rules": ["BR1.19"],
+      "artifacts": [
+        "pom.xml (jacoco coverage-gate, coverage.minimum)"
+      ],
+      "rules": [
+        "BR1.19"
+      ],
       "verification": "./mvnw -B verify passes at 0.80; -Dcoverage.minimum=0.95 fails with exit 1 on combined data (bundle 0.93)",
       "tests": []
     },
@@ -859,7 +912,11 @@
         "code-generation/unit-test-instructions.md",
         "code-generation/source-manifest.json"
       ],
-      "rules": ["BR1.17", "BR1.18", "BR1.19"],
+      "rules": [
+        "BR1.17",
+        "BR1.18",
+        "BR1.19"
+      ],
       "tests": []
     },
     {
@@ -871,7 +928,9 @@
         "src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java (checked, unchanged: validation already reads only the chosen provider's settings)",
         "src/test/java/com/travelassistant/embedding/EmbeddingClientFactoryTest.java"
       ],
-      "rules": ["BR1.17"],
+      "rules": [
+        "BR1.17"
+      ],
       "verification": "startup with voyage and no OpenAI key builds the Voyage client; openai with no Voyage key builds the OpenAI client; voyage with no Voyage key is refused naming VOYAGE_API_KEY; openai with no OpenAI key is refused naming OPENAI_API_KEY; no message carries the key value",
       "tests": [
         "EmbeddingClientFactoryTest.voyageStartsWithoutAnOpenAiKeyBecauseOnlyTheChosenProviderIsRequired",
@@ -889,7 +948,10 @@
         "deploy/helm/travel-assistant/templates/secret.yaml",
         "deploy/helm/travel-assistant/values.yaml"
       ],
-      "rules": ["BR1.15", "BR1.17"],
+      "rules": [
+        "BR1.15",
+        "BR1.17"
+      ],
       "verification": "helm lint passes; helm template dev: 8 combinations of chat none, openai, anthropic, kimi with embedding openai or voyage render when keys are supplied; without the OpenAI key, chat none with voyage and anthropic with voyage render; without the OpenAI key, openai with voyage, openai with openai, and embedding openai with chat none are refused naming secrets.openaiApiKey; voyage without its key, anthropic without its key, and kimi without its key are refused; prod with app.existingSecret renders 8 of 8 (the chart writes no Secret in prod); prod without app.existingSecret is refused by the existing rule",
       "tests": []
     },
@@ -898,8 +960,13 @@
       "change_request": 3,
       "title": "Change 1: CI key checks follow the same rule (checked; no change to the workflow)",
       "status": "done",
-      "artifacts": [".github/workflows/ci.yml (checked, unchanged)"],
-      "rules": ["BR1.15", "BR1.17"],
+      "artifacts": [
+        ".github/workflows/ci.yml (checked, unchanged)"
+      ],
+      "rules": [
+        "BR1.15",
+        "BR1.17"
+      ],
       "verification": "the staging key block was run with a stub kubectl over 8 cases: chat none with voyage renders VOYAGE_API_KEY only; chat none with openai and an empty OpenAI key is refused; chat none with openai renders OPENAI_API_KEY only; openai with voyage and an empty OpenAI key is refused; openai with voyage and both keys renders both, each once; anthropic with voyage and an empty Anthropic key is refused (two cases, one with the Voyage key empty); none with voyage and an empty Voyage key is refused. A further run, anthropic with voyage and the Anthropic and Voyage keys set with no OpenAI key, renders ANTHROPIC_API_KEY and VOYAGE_API_KEY only. The production block is the same text and was not run. No provider was called",
       "tests": []
     },
@@ -915,7 +982,9 @@
         "src/main/java/com/travelassistant/embedding/VoyageEmbeddingClient.java",
         "src/main/java/com/travelassistant/embedding/OpenAiEmbeddingClient.java"
       ],
-      "rules": ["BR1.18"],
+      "rules": [
+        "BR1.18"
+      ],
       "verification": "embed(texts, inputType) is the only embed method; a null input type is refused before any call; the Voyage body carries input_type document or query; the OpenAI body carries no input_type; sources: docs.voyageai.com/docs/embeddings (input_type, checked 2026-12-25) and platform.openai.com/docs/api-reference/embeddings/create (no input-type field, checked 2026-12-25)",
       "tests": []
     },
@@ -929,7 +998,9 @@
         "src/test/java/com/travelassistant/embedding/VoyageEmbeddingClientTest.java",
         "src/test/java/com/travelassistant/embedding/OpenAiEmbeddingClientTest.java"
       ],
-      "rules": ["BR1.18"],
+      "rules": [
+        "BR1.18"
+      ],
       "verification": "embedding tests pass: 40 in the embedding package (factory 15, collections 4, input type 4, OpenAI 11, Voyage 10)",
       "tests": [
         "EmbeddingInputTypeTest.theDocumentAndQueryValuesAreTheProviderWireValues",
@@ -962,7 +1033,11 @@
         "inception/requirements-analysis/requirements.md (2026-12-25 change request 3 entry; approved text not edited)",
         "aidlc/prd/springai-travel-assistant-prd.md"
       ],
-      "rules": ["BR1.15", "BR1.17", "BR1.18"],
+      "rules": [
+        "BR1.15",
+        "BR1.17",
+        "BR1.18"
+      ],
       "verification": "each document names the key rule, the input type, and U4's obligation to pass DOCUMENT or QUERY on every call",
       "tests": []
     }
@@ -1023,8 +1098,20 @@
     ]
   },
   "rules": {
-    "BR1.17": ["C6", "C7", "D1", "D2", "D3"],
-    "BR1.18": ["C2", "C3", "C4", "D4", "D5"],
+    "BR1.17": [
+      "C6",
+      "C7",
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "BR1.18": [
+      "C2",
+      "C3",
+      "C4",
+      "D4",
+      "D5"
+    ],
     "BR1.1": [
       "Step 3",
       "Step 4"
@@ -1142,6 +1229,478 @@
     "US6.2",
     "BR1.17",
     "BR1.18",
-    "BR1.19"
+    "BR1.19",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR2.6",
+    "NFR2.7",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR2.12",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "AC1.3.2",
+    "AC6.1.1",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.3.1",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC1.4.3",
+    "AC6.2.1",
+    "BR1.12",
+    "BR1.20",
+    "BR1.9"
+  ],
+  "acceptance_criteria": {
+    "AC6.2.1": {
+      "coverage": "partial",
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Skeleton fixed reply stored in the caller's conversation (step 9, BR6.2, BR6.3). Plan-display on the query page is owned by U3 and handed over at U3's Bolt. Interim destination is /chat.",
+      "remainder_owner": "U3",
+      "remainder": "Full query page (Screen 2) with plan display"
+    },
+    "AC1.2.1": {
+      "coverage": "handoff",
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Sign-in destination is the full query page at /chat, owned by U3 from Bolt B5. U1's interim destination is /chat with the minimal chat reply; U3 extends the same address to the query page when it lands.",
+      "interim_owner": "U1",
+      "interim_destination": "/chat (minimal chat, fixed reply)",
+      "handoff_owner": "U3",
+      "handoff_destination": "/chat (full query page)"
+    }
+  },
+  "coverage": [
+    {
+      "id": "A-4",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "A-6",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/PasswordRule.java"
+    },
+    {
+      "id": "BR1.10",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/StartupChecks.java"
+    },
+    {
+      "id": "BR1.11",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/StartupChecks.java"
+    },
+    {
+      "id": "BR1.13",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "BR1.14",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/PasswordRule.java"
+    },
+    {
+      "id": "BR1.15",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/llm/LlmClientFactory.java"
+    },
+    {
+      "id": "BR1.16",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/llm/LlmClientFactory.java"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/PasswordRule.java"
+    },
+    {
+      "id": "BR1.4",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "BR1.5",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "BR1.6",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "BR1.7",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "BR1.8",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "src/main/resources/static/index.html"
+    },
+    {
+      "id": "BR6.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatService.java"
+    },
+    {
+      "id": "BR6.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatService.java"
+    },
+    {
+      "id": "C1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "C12",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "C5",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatService.java"
+    },
+    {
+      "id": "C9",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/TokenServiceTest.java"
+    },
+    {
+      "id": "NFR12",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR13",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR14",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR15",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR5.x",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "Q5 A",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "R1.4",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "R1.5",
+      "status": "N/A",
+      "target": "Non-code assumption/review label carried from earlier planning records; not a standalone code artifact"
+    },
+    {
+      "id": "S1.11",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/SkeletonFlowIT.java"
+    },
+    {
+      "id": "S1.12",
+      "status": "OK",
+      "target": "src/main/resources/static/index.html"
+    },
+    {
+      "id": "S1.4",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/SkeletonFlowIT.java"
+    },
+    {
+      "id": "S1.6",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/SkeletonFlowIT.java"
+    },
+    {
+      "id": "US1.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "US1.3",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/TokenServiceTest.java"
+    },
+    {
+      "id": "US1.4",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/TokenServiceTest.java"
+    },
+    {
+      "id": "US6.1",
+      "status": "OK",
+      "target": "src/main/resources/static/index.html"
+    },
+    {
+      "id": "US6.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "BR1.17",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java"
+    },
+    {
+      "id": "BR1.18",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/embedding/EmbeddingClientFactory.java"
+    },
+    {
+      "id": "BR1.19",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/TokenService.java"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/platform/PurgeScheduler.java"
+    },
+    {
+      "id": "AC1.3.2",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "src/main/resources/static/index.html"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/AuthControllerTest.java"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/AuthControllerTest.java"
+    },
+    {
+      "id": "AC1.2.4",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/AuthControllerTest.java"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "AC1.4.1",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java"
+    },
+    {
+      "id": "AC1.4.2",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java"
+    },
+    {
+      "id": "AC1.4.3",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/chat/ChatController.java"
+    },
+    {
+      "id": "BR1.12",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/integration/IdentityAccountIT.java"
+    },
+    {
+      "id": "BR1.20",
+      "status": "OK",
+      "target": "src/main/java/com/travelassistant/identity/AdminUserController.java"
+    },
+    {
+      "id": "BR1.9",
+      "status": "OK",
+      "target": "src/test/java/com/travelassistant/identity/AuthControllerTest.java"
+    }
   ]
 }

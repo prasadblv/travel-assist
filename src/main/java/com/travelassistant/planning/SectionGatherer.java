@@ -79,6 +79,20 @@ public class SectionGatherer {
    * @return the four results; no call raises an exception to the caller
    */
   public GatheredInfo gather(TripRequest trip, int rating) {
+    return gather(trip, trip.constraints(), rating);
+  }
+
+  /**
+   * Runs the four calls in parallel for a trip and the traveller's request text. The knowledge
+   * query uses the request text and passes the destination to C7, which embeds {@code destination +
+   * ": " + request text} as QUERY (BR2.10, BR4.17).
+   *
+   * @param trip the checked trip
+   * @param requestText the traveller's message or constraints, or null
+   * @param rating the minimum hotel rating (AC5.2.1)
+   * @return the four results; no call raises an exception to the caller
+   */
+  public GatheredInfo gather(TripRequest trip, String requestText, int rating) {
     String destination = trip.destination();
     Duration online = properties.onlineTimeout();
 
@@ -87,7 +101,8 @@ public class SectionGatherer {
             online,
             () -> {
               toolCalls.increment();
-              return this.online.weatherFor(destination, trip.startDate(), trip.endDate());
+              return orUnavailable(
+                  this.online.weatherFor(destination, trip.startDate(), trip.endDate()), WEATHER);
             },
             failure -> sectionFailure(WEATHER, failure));
     CompletableFuture<Section> hotels =
@@ -95,7 +110,7 @@ public class SectionGatherer {
             online,
             () -> {
               toolCalls.increment();
-              return this.online.hotelsFor(destination, rating);
+              return orUnavailable(this.online.hotelsFor(destination, rating), HOTELS);
             },
             failure -> sectionFailure(HOTELS, failure));
     CompletableFuture<Section> attractions =
@@ -103,13 +118,13 @@ public class SectionGatherer {
             online,
             () -> {
               toolCalls.increment();
-              return this.online.attractionsNear(destination);
+              return orUnavailable(this.online.attractionsNear(destination), ATTRACTIONS);
             },
             failure -> sectionFailure(ATTRACTIONS, failure));
     CompletableFuture<List<KnowledgeMatch>> matches =
         bounded(
             properties.knowledgeTimeout(),
-            () -> knowledge.retrieveForPlan(query(trip), destination),
+            () -> knowledge.retrieveForPlan(query(requestText, trip), destination),
             failure -> knowledgeFailure(failure));
 
     CompletableFuture.allOf(weather, hotels, attractions, matches).join();
@@ -133,6 +148,10 @@ public class SectionGatherer {
         .handle((value, failure) -> failure == null ? value : onFailure.apply(unwrap(failure)));
   }
 
+  private static Section orUnavailable(Section section, String label) {
+    return section != null ? section : Section.unavailable(label + " returned no result.");
+  }
+
   private Section sectionFailure(String label, Throwable failure) {
     if (failure instanceof TimeoutException) {
       return Section.unavailable(label + " did not answer in time.");
@@ -149,9 +168,16 @@ public class SectionGatherer {
     return null;
   }
 
-  private static String query(TripRequest trip) {
-    return trip.constraints() == null ? "travel plan" : trip.constraints();
+  static String query(String requestText, TripRequest trip) {
+    String text =
+        requestText != null && !requestText.isBlank()
+            ? requestText.strip()
+            : trip.constraints() != null ? trip.constraints() : "travel plan";
+    return text.length() > MAX_KNOWLEDGE_QUERY ? text.substring(0, MAX_KNOWLEDGE_QUERY) : text;
   }
+
+  /** Keeps the query well below C7's 1,000-character ceiling after destination prefixing. */
+  static final int MAX_KNOWLEDGE_QUERY = 500;
 
   private static Throwable unwrap(Throwable failure) {
     Throwable current = failure;

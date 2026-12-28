@@ -1,0 +1,44 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u4-knowledge",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR5.1",
+    "NFR6.1",
+    "NFR15.1",
+    "NFR15.5",
+    "NFR3.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    },
+    {
+      "id": "NFR15.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    },
+    {
+      "id": "NFR15.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md, monitoring-design.md, cicd-pipeline.md"
+    }
+  ]
+}

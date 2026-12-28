@@ -28,6 +28,19 @@ data:
   {{- /* Knowledge base (U4): the Qdrant REST address only, never a key. */}}
   QDRANT_URL: {{ printf "http://%s:%d" (include "travel-assistant.qdrantHost" .) (int .Values.qdrant.port) | quote }}
   MANAGEMENT_SERVER_PORT: {{ .Values.app.managementPort | quote }}
+  {{- /* Application HTTP/HTTPS toggle (CR5). HTTP default; keystore password stays in the Secret. */}}
+  {{- $sslEnabled := .Values.app.ssl.enabled | default false }}
+  {{- if $sslEnabled }}
+  {{- $_ := required "app.ssl.keyStore is required when app.ssl.enabled is true" .Values.app.ssl.keyStore }}
+  {{- end }}
+  SERVER_SSL_ENABLED: {{ $sslEnabled | quote }}
+  {{- if $sslEnabled }}
+  SERVER_SSL_KEY_STORE: {{ .Values.app.ssl.keyStore | quote }}
+  SERVER_SSL_KEY_STORE_TYPE: {{ .Values.app.ssl.keyStoreType | default "PKCS12" | quote }}
+  {{- if .Values.app.ssl.keyAlias }}
+  SERVER_SSL_KEY_ALIAS: {{ .Values.app.ssl.keyAlias | quote }}
+  {{- end }}
+  {{- end }}
   LLM_PROVIDER: {{ $provider | quote }}
   ANTHROPIC_MODEL: {{ .Values.llm.anthropic.model | default "" | quote }}
   OPENAI_MODEL: {{ .Values.llm.openai.model | default "" | quote }}

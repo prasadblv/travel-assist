@@ -1,0 +1,152 @@
+{
+  "unit": "u2-identity",
+  "stage": "functional-design",
+  "methodology": "test-after",
+  "stories": [
+    "US1.1",
+    "US1.2",
+    "US1.4",
+    "US1.3"
+  ],
+  "rules": [
+    "BR1.20",
+    "BR1.21",
+    "BR1.22",
+    "BR1.23",
+    "BR1.24",
+    "BR1.25",
+    "BR1.26",
+    "BR1.27",
+    "BR1.28",
+    "BR1.29",
+    "BR1.30",
+    "BR1.31",
+    "BR1.32"
+  ],
+  "contracts": {
+    "C2": [
+      "Step: account creation endpoint POST /api/v1/admin/users",
+      "Step: account profile endpoint GET /api/v1/account",
+      "Step: password change endpoint PUT /api/v1/account/password"
+    ],
+    "C5": [
+      "Step: token validation through U1's TokenService",
+      "Step: Caller from token claims"
+    ],
+    "C6": [
+      "Step: AdministratorCheck interface (requireAdministrator)"
+    ]
+  },
+  "acceptance_criteria": {
+    "AC1.1.1": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Administrator creates account via POST /api/v1/admin/users; account exists and traveller can sign in."
+    },
+    "AC1.1.2": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Traveller attempting account creation gets 403 ROLE_REQUIRED (BR1.20)."
+    },
+    "AC1.1.3": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Password shorter than 12, no letter, or no digit → 400 PASSWORD_RULE naming the field (BR1.23, BR1.14)."
+    },
+    "AC1.1.4": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Duplicate username or email → 409 DUPLICATE naming the field (BR1.21)."
+    },
+    "AC1.2.1": {
+      "coverage": ["partial"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Sign-in and token issuance are owned by U1. U2's dependency on U1's user store enables duplicate checks against stored users."
+    },
+    "AC1.2.2": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Invalid credentials refused by U1 login (BR1.3)."
+    },
+    "AC1.2.3": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Expired token refused with 401 TOKEN_INVALID (BR1.4)."
+    },
+    "AC1.2.4": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Sign-out revokes token (BR1.7)."
+    },
+    "AC1.3.1": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "No token → 401 TOKEN_MISSING (BR1.5)."
+    },
+    "AC1.3.2": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Valid token served (BR1.6)."
+    },
+    "AC1.4.1": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "BCrypt hash stored (BR1.1). U2 writes through U1's user store."
+    },
+    "AC1.4.2": {
+      "coverage": ["full"],
+      "implemented_by": "U1 (u1-walking-skeleton)",
+      "details": "Weak password refused with 400 PASSWORD_RULE (BR1.14)."
+    },
+    "AC1.4.3": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Password change through PUT /api/v1/account/password; old password no longer signs in, new one does; existing tokens stay valid (BR1.25, BR1.12)."
+    },
+    "AC6.3.2": {
+      "coverage": ["full"],
+      "implemented_by": "U2 (u2-identity)",
+      "details": "Create account section hidden for Travellers (BR1.32); server enforces BR1.20 regardless."
+    }
+  },
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.1.4",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC1.4.3",
+    "AC6.3.2",
+    "BR1.20",
+    "BR1.21",
+    "BR1.22",
+    "BR1.23",
+    "BR1.24",
+    "BR1.25",
+    "BR1.26",
+    "BR1.27",
+    "BR1.28",
+    "BR1.29",
+    "BR1.30",
+    "BR1.31",
+    "BR1.32",
+    "C2",
+    "C5",
+    "C6",
+    "US1.1",
+    "US1.2",
+    "US1.3",
+    "US1.4",
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4"
+  ]
+}

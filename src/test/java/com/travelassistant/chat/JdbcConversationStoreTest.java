@@ -194,11 +194,13 @@ class JdbcConversationStoreTest {
 
     ResultSet row = mock(ResultSet.class);
     when(row.getString("role")).thenReturn("ASSISTANT");
-    when(row.getString("text")).thenReturn("Planning will arrive in a later release.");
+    when(row.getString("text"))
+        .thenReturn("I've saved your trip plan with owner checks and conversation history.");
     when(row.getTimestamp("sent_at")).thenReturn(Timestamp.from(NOW));
     ChatMessage reply = messageMapper().mapRow(row, 0);
     assertThat(reply.role()).isEqualTo(MessageRole.ASSISTANT);
-    assertThat(reply.text()).isEqualTo("Planning will arrive in a later release.");
+    assertThat(reply.text())
+        .isEqualTo("I've saved your trip plan with owner checks and conversation history.");
   }
 
   @SuppressWarnings("unchecked")

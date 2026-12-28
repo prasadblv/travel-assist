@@ -747,6 +747,9 @@ components:
 | 403 | `NOT_OWNER` | Plan or conversation belongs to another user (A-7) |
 | 404 | `NOT_FOUND` | Unknown id, or a page a traveller must not see (AC6.3.2) |
 | 409 | `DUPLICATE` | Username or email already in use; `field` names it (AC1.1.4) |
+| 409 | `CONCURRENT_UPDATE` | A document replace lost a race with another write; nothing changed, retry (U4 C4) |
+| 503 | `EMBEDDING_UNAVAILABLE` | Embedding provider failed or timed out; nothing saved (U4 C4, BR4.16) |
+| 503 | `VECTOR_STORE_UNAVAILABLE` | Qdrant vector store failed or timed out; nothing saved (U4 C4, BR4.16) |
 
 `SOURCE_UNAVAILABLE` is not an error code. A failed online source is a `Section` with `unavailable: true` inside a 200 response (US5.4).
 

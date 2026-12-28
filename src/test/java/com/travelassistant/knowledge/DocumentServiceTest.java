@@ -176,6 +176,99 @@ class DocumentServiceTest {
   }
 
   @Test
+  void aBomOnlyFileIsRefusedWith400BeforeEmbedding() {
+    assertRefusal(
+        () ->
+            rig.documents.load(
+                KnowledgeRig.administrator(),
+                KnowledgeRig.text("bom.txt", "\uFEFF"),
+                "Guide",
+                null,
+                null),
+        "VALIDATION_FAILED",
+        "file");
+    assertThat(rig.embedding.inputTypes).isEmpty();
+    assertThat(rig.store.rows).isEmpty();
+  }
+
+  @Test
+  void aConcurrentRevisionChangeDuringReplaceIsRefusedAndKeepsCurrentVectors() {
+    DocumentSummary loaded = rig.load("Guide", PARIS.repeat(2));
+    UUID documentId = UUID.fromString(loaded.documentId());
+    KnowledgeDocument before = rig.store.rows.get(documentId);
+    int originalPoints = rig.vectors.pointsOf(loaded.documentId());
+    UUID otherRevision = UUID.randomUUID();
+    KnowledgeDocument concurrent =
+        new KnowledgeDocument(
+            documentId,
+            before.title(),
+            before.author(),
+            before.sourceType(),
+            before.loadedByUserId(),
+            before.loadedAt(),
+            otherRevision,
+            before.chunkCount(),
+            before.collectionName());
+    rig.store.beforeLock =
+        () -> {
+          rig.store.rows.put(documentId, concurrent);
+          // Simulate the concurrent winner's live vectors already committed in Qdrant.
+          rig.vectors.points.add(
+              new com.travelassistant.knowledge.KnowledgeVectorStore.ChunkVector(
+                  documentId.toString(),
+                  otherRevision.toString(),
+                  0,
+                  "Winner revision text",
+                  new float[] {0.5f, 0.5f, 0.1f}));
+        };
+
+    assertRefusal(
+        () ->
+            rig.documents.replace(
+                KnowledgeRig.administrator(),
+                loaded.documentId(),
+                KnowledgeRig.text("v2.txt", "Bread and wine in Lyon."),
+                "Lyon guide",
+                null,
+                null),
+        "CONCURRENT_UPDATE",
+        null);
+
+    assertThat(rig.store.rows.get(documentId)).isEqualTo(concurrent);
+    assertThat(rig.vectors.points)
+        .anyMatch(
+            p ->
+                p.revisionId().equals(otherRevision.toString())
+                    && p.text().equals("Winner revision text"));
+    assertThat(rig.vectors.points)
+        .anyMatch(p -> p.revisionId().equals(before.revisionId().toString()));
+    assertThat(rig.vectors.points).noneMatch(p -> p.text().equals("Bread and wine in Lyon."));
+    assertThat(originalPoints).isGreaterThan(0);
+  }
+
+  @Test
+  void postCommitCleanupRemovesOnlyTheSupersededRevisionAndNotALaterCommittedOne() {
+    DocumentSummary loaded = rig.load("Guide", PARIS.repeat(2));
+    UUID documentId = UUID.fromString(loaded.documentId());
+    UUID beforeRevision = rig.store.rows.get(documentId).revisionId();
+
+    DocumentSummary replaced =
+        rig.documents.replace(
+            KnowledgeRig.administrator(),
+            loaded.documentId(),
+            KnowledgeRig.text("v2.txt", "Bread and wine in Lyon."),
+            "Lyon guide",
+            null,
+            null);
+
+    UUID afterRevision = rig.store.rows.get(documentId).revisionId();
+    assertThat(afterRevision).isNotEqualTo(beforeRevision);
+    assertThat(rig.vectors.points).anyMatch(p -> p.revisionId().equals(afterRevision.toString()));
+    assertThat(rig.vectors.points).noneMatch(p -> p.revisionId().equals(beforeRevision.toString()));
+    assertThat(replaced.documentId()).isEqualTo(loaded.documentId());
+  }
+
+  @Test
   void aFailedReplaceKeepsThePreviousRevisionAsItWas() {
     DocumentSummary loaded = rig.load("Guide", PARIS.repeat(2));
     KnowledgeDocument before = rig.store.rows.get(UUID.fromString(loaded.documentId()));

@@ -1,6 +1,6 @@
 # Business Rules: U2 Identity (accounts, passwords, Account screen)
 
-> Unit: `u2-identity` (Bolt B2). Built by hand, outside the AI-DLC engine, on 2026-12-25. The engine did not route this unit; no engine state was changed.
+> Unit: `u2-identity` (Bolt B2). Built from `unit-of-work.md` (U2 scope), `requirements.md` (FR1), and `components.md` (Identity component). The engine did not route this unit; no engine state was changed.
 > The fenced `yaml` block is the source of truth for the U2 rules. U1's rules (`u1-walking-skeleton/functional-design/rules.md`) still apply: BR1.1 (BCrypt only), BR1.4 (token checks), BR1.5 (public routes, unchanged), BR1.12 (a password change keeps tokens), BR1.13 (database failure), BR1.14 (password rule). U2 rule IDs continue from BR1.20, so they do not collide with U1's.
 
 ```yaml

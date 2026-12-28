@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "paths": [
+    ".mvn/wrapper/maven-wrapper.properties",
+    ".mvn/jvm.config"
+  ]
+}

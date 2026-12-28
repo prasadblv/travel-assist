@@ -1,5 +1,10 @@
 # Production profile. No fixture accounts exist here (BR1.10). All settings come from the
 # environment through the Kubernetes Secret and ConfigMap the chart renders.
+server:
+  ssl:
+    # HTTP is enabled by default (CR5). Set SERVER_SSL_ENABLED=true with SERVER_SSL_KEY_STORE,
+    # SERVER_SSL_KEY_STORE_PASSWORD, and SERVER_SSL_KEY_ALIAS (via the Secret) for pod-level HTTPS.
+    enabled: ${SERVER_SSL_ENABLED:false}
 logging:
   level:
     root: INFO

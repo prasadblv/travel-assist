@@ -1,6 +1,6 @@
 # Entities: U4 Knowledge
 
-> Unit: `u4-knowledge` (Bolt B4). **Built by hand, outside the AI-DLC engine.** Owners name the unit that writes the entity; other units only read it through the interface named.
+> Unit: `u4-knowledge` (Bolt B4). Built from `unit-of-work.md` (U4 scope), `requirements.md` (FR3, FR7), and `components.md` (Knowledge component ownership). Owners name the unit that writes the entity; other units only read it through the interface named.
 
 ## knowledge_document (catalogue row)
 

@@ -1,0 +1,210 @@
+{
+  "unit": "u3-planning",
+  "stage": "functional-design",
+  "methodology": "test-after",
+  "stories": [
+    "US2.1",
+    "US2.2",
+    "US2.3",
+    "US2.4",
+    "US3.1",
+    "US3.2",
+    "US3.3",
+    "US3.4",
+    "US6.2",
+    "US7.1"
+  ],
+  "rules": [
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR2.5",
+    "BR2.6",
+    "BR2.7",
+    "BR2.8",
+    "BR2.9",
+    "BR2.10",
+    "BR2.11",
+    "BR2.12",
+    "BR2.13"
+  ],
+  "contracts": {
+    "C1": [
+      "Step: chat messages endpoint POST /api/v1/chat/messages",
+      "Step: token validation through U1's TokenService"
+    ],
+    "C3": [
+      "Step: all travel plan endpoints"
+    ],
+    "C5": [
+      "Step: Caller from token claims; plan ownership checks"
+    ],
+    "C7": [
+      "Step: KnowledgeRetrieval.retrieveForPlan (internal)"
+    ],
+    "C8": [
+      "Step: OnlineInfo weatherFor, hotelsFor, attractionsNear"
+    ],
+    "C9": [
+      "Step: PurgeOperation.purgeExpired for plans and conversations"
+    ],
+    "C12": [
+      "Step: plan table; conversation table ownership transferred from U1"
+    ]
+  },
+  "acceptance_criteria": {
+    "AC2.1.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Destination, dates, constraints → structured plan with weather, hotels, attractions sections (Workflow 1)."
+    },
+    "AC2.1.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Missing destination → asked for it; no plan created (BR2.2, 400 NO_DESTINATION)."
+    },
+    "AC2.2.1": {
+      "coverage": ["partial"],
+      "implemented_by": "U4 (u4-knowledge) + U3 (u3-planning)",
+      "details": "U4 provides knowledge retrieval matches; U3 includes them in plan generation (Workflow 1 step 3)."
+    },
+    "AC2.2.2": {
+      "coverage": ["partial"],
+      "implemented_by": "U4 (u4-knowledge) + U3 (u3-planning)",
+      "details": "No matching knowledge → empty result is normal answer; plan still produced from request alone (BR4.17)."
+    },
+    "AC2.3.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Conversation context used; earlier messages included in plan generation (Workflow 2)."
+    },
+    "AC2.3.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "New conversation starts empty; earlier conversations not used as context (Workflow 2)."
+    },
+    "AC2.4.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Generated plan saved under caller's account (BR2.4)."
+    },
+    "AC3.1.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Owner opens their plan; full contents returned (Workflow 4, BR2.5)."
+    },
+    "AC3.1.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Non-owner gets 403 NOT_OWNER (BR2.5)."
+    },
+    "AC3.2.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Search returns only caller's matching plans (BR2.6)."
+    },
+    "AC3.2.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Another user's plans never appear in search results (BR2.6, NFR15 row-level security)."
+    },
+    "AC3.3.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Status is draft, planned, or cancelled (BR2.7)."
+    },
+    "AC3.3.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Available dates within the plan's travel window are listed (GET /api/v1/travel/available)."
+    },
+    "AC3.4.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Plan details include availability and reviews; each with a value or \"none found\" (BR2.13)."
+    },
+    "AC3.4.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Non-owner requesting plan details gets 403 NOT_OWNER (BR2.5, BR2.13)."
+    },
+    "AC6.2.1": {
+      "coverage": ["partial"],
+      "implemented_by": "U1 (u1-walking-skeleton) + U3 (u3-planning)",
+      "details": "U1 builds minimal chat with fixed reply. U3 extends /chat to the full query page with plan display when it lands. Plan display remainder is U3's."
+    },
+    "AC7.1.1": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Plans and conversations older than 30 days hard-deleted by daily purge (BR2.9)."
+    },
+    "AC7.1.2": {
+      "coverage": ["full"],
+      "implemented_by": "U3 (u3-planning)",
+      "details": "Plans and conversations younger than 30 days kept (BR2.9)."
+    }
+  },
+  "upstream_ids": [
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC2.4.1",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.3.1",
+    "AC3.3.2",
+    "AC3.4.1",
+    "AC3.4.2",
+    "AC6.2.1",
+    "AC7.1.1",
+    "AC7.1.2",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR2.5",
+    "BR2.6",
+    "BR2.7",
+    "BR2.8",
+    "BR2.9",
+    "BR2.10",
+    "BR2.11",
+    "BR2.12",
+    "BR2.13",
+    "C1",
+    "C3",
+    "C5",
+    "C7",
+    "C8",
+    "C9",
+    "C12",
+    "US2.1",
+    "US2.2",
+    "US2.3",
+    "US2.4",
+    "US3.1",
+    "US3.2",
+    "US3.3",
+    "US3.4",
+    "US6.2",
+    "US7.1",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR2.4",
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR4.4",
+    "FR4.5",
+    "FR5.4",
+    "FR6.2",
+    "FR7.1"
+  ]
+}
